@@ -95,26 +95,47 @@ header[data-testid='stHeader'] {
   height: min(42vh, 420px);
 }
 .carbay.tile {
+  position: relative;
   height: auto;
   aspect-ratio: 1.52;
-  width: 96%;
-  margin: 0 auto;
   cursor: default;
 }
-.cap {
-  text-align: center;
-  width: 96%;
-  margin: 4px auto 0;
-  padding: 12px 14px 13px;
-  background: var(--panel);
-  border: 1px solid var(--line);
+.stMarkdown .cap {
+  position: absolute;
+  left: 5%;
+  bottom: 8%;
+  max-width: 90%;
+  padding: 5px 12px 6px;
+  border-radius: 8px;
+  background: rgba(8, 9, 12, 0.86);
+  color: #fff;
+  font: 700 1.2rem/1.1 var(--display);
+}
+.cap b {
+  margin-left: 9px;
+  color: var(--road);
+}
+.more {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 6px 0 22px;
+}
+.stMarkdown .more img {
+  width: 100%;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+  object-position: 0;
   border-radius: 12px;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.7),
+    0 18px 34px rgba(0, 0, 0, 0.6);
 }
-.cap .t {
-  font: 700 1.5rem/1.08 var(--display);
+.stMarkdown .more img:nth-child(2) {
+  object-position: 50%;
 }
-.cap .s {
-  color: var(--text-2);
+.stMarkdown .more img:nth-child(3) {
+  object-position: 100%;
 }
 .carbay:active {
   cursor: grabbing;
@@ -179,6 +200,7 @@ header[data-testid='stHeader'] {
   font-size: 1.5rem;
 }
 .plate.logo {
+  margin-bottom: 14px;
   padding: 6px 22px 7px;
 }
 
@@ -463,8 +485,7 @@ header[data-testid='stHeader'] {
 .stMarkdown .note b,
 .stMarkdown .name .b,
 .stMarkdown .name .m,
-.stMarkdown .score b,
-.stMarkdown .cap .t {
+.stMarkdown .score b {
   font-family: var(--display);
 }
 button[data-testid='stBaseButton-primary'],

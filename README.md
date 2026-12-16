@@ -12,7 +12,7 @@ Máy nhận ra **202 loại xe**: 196 loại trong bộ ảnh Stanford Cars và 
 
 ## Làm được gì
 
-- **Ảnh**: tìm mọi xe trong ảnh, đoán từng xe kèm độ tin cậy và 5 khả năng gần nhất. Khi không chắc, máy nói rõ là chưa chắc thay vì đoán bừa.
+- **Ảnh**: tìm mọi xe trong ảnh, đoán từng xe kèm độ tin cậy và 5 khả năng gần nhất, có ảnh chụp khác của xe đó để so. Khi không chắc, máy nói rõ là chưa chắc thay vì đoán bừa.
 - **Video**: theo dõi từng xe qua nhiều khung hình rồi mới kết luận, xuất ra video đã đánh dấu.
 - **So sánh**: đặt hai hãng cạnh nhau về giá, ưu điểm, nhược điểm.
 - **Showroom 3D**: bức tường ghép ảnh của cả 202 loại xe quay tới đúng ô tìm được. Xe VinFast có mẫu 3D riêng, sơn theo màu xe trong ảnh.
@@ -32,20 +32,13 @@ Cần Python 3.12. Các bước dưới đây dành cho Windows.
    .venv\Scripts\pip install -r requirements.txt
    ```
 
-3. Vào mục **Releases** của repo, tải hai file model rồi bỏ vào thư mục `models`:
-
-   | File | Dung lượng | Dùng để |
-   | --- | --- | --- |
-   | `efficientnet_b4_vinfast_tuned.pth` | 69 MB | Model chính, 202 loại xe |
-   | `resnet50_robust_best.pth` | 92 MB | Model phụ để đối chiếu, 196 loại, không có VinFast |
-
-   Hai file YOLO nhỏ sẽ tự tải trong lần chạy đầu tiên.
+3. Vào mục **Releases** của repo, tải file `efficientnet_b4_vinfast_tuned.pth` (69 MB) rồi bỏ vào thư mục `models`. Hai file YOLO nhỏ sẽ tự tải trong lần chạy đầu tiên.
 
 ## Chạy
 
 Bấm đúp `run_web.bat` rồi mở <http://localhost:8600>, hoặc bấm đúp `run_app.bat` để dùng bản Streamlit. Muốn tắt thì đóng cửa sổ lệnh.
 
-Một tấm ảnh mất khoảng 1 giây trên máy tính xách tay không có card đồ họa rời.
+Khi máy rảnh, một tấm ảnh mất khoảng 1 giây trên máy tính xách tay không có card đồ họa rời.
 
 ## Cách hoạt động
 
@@ -69,7 +62,7 @@ src/inference/     tìm xe, đoán xe, đọc màu, xử lý video
 src/knowledge/     danh sách loại xe, kiểu dáng, thông tin các hãng
 web/               trang web: server.py, index.html, static/
 app/               bản Streamlit và cảnh 3D (app/static/scene)
-tools/             tải bộ ảnh Stanford Cars, ghép bức tường ảnh
+tools/             tải bộ ảnh Stanford Cars, chọn ảnh cho bức tường và ảnh phụ
 models/            file model, tải riêng ở mục Releases
 ```
 
@@ -82,7 +75,7 @@ Muốn tải bộ ảnh Stanford Cars (khoảng 1 GB) để có ảnh mẫu trê
 
 ## Nguồn sử dụng
 
-- Ảnh huấn luyện và ảnh trên tường: [Stanford Cars](https://huggingface.co/datasets/tanganke/stanford_cars), dành cho nghiên cứu và học tập.
+- Ảnh huấn luyện và ảnh các xe trên trang: [Stanford Cars](https://huggingface.co/datasets/tanganke/stanford_cars), dành cho nghiên cứu và học tập.
 - [YOLO11](https://github.com/ultralytics/ultralytics) của Ultralytics, giấy phép AGPL-3.0.
 - [three.js](https://threejs.org), giấy phép MIT.
 - Các mẫu xe 3D dùng giấy phép CC BY 4.0, tên từng tác giả ghi trong [NGUON.txt](app/static/scene/NGUON.txt).

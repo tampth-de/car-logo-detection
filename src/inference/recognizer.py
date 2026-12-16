@@ -8,17 +8,12 @@ from src.inference.models import (
     MIN_CONFIDENCE,
     VEHICLE_CLASSES,
     load_efficientnet,
-    load_resnet,
     load_yolo,
     square_view,
 )
 from src.inference.video import process_video
 from src.knowledge.cars import KINDS, VINFAST_BODY, kind_of, split_name
 
-MODELS = {
-    "b4": "EfficientNet-B4 (202 loại, có VinFast)",
-    "resnet": "ResNet50 (196 loại, không có VinFast)",
-}
 MAX_VEHICLES = 6
 MIN_VEHICLE_PX = 60
 MIN_AREA_VS_LARGEST = 0.12
@@ -30,8 +25,7 @@ VIEW_380, VIEW_320 = square_view(380), square_view(320)
 
 class Recognizer:
     def __init__(self):
-        efficientnet, self.labels = load_efficientnet()
-        self._models = {"b4": efficientnet, "resnet": load_resnet()}
+        self._classifier, self.labels = load_efficientnet()
         self._image_detector = load_yolo()
         self._video_detector = load_yolo()
         self._color = CarColor()
@@ -39,23 +33,23 @@ class Recognizer:
         self._image_lock = threading.Lock()
         self._video_lock = threading.Lock()
 
-    def image(self, img, model="b4"):
+    def image(self, img):
         img = ImageOps.exif_transpose(img).convert("RGB")
         with self._image_lock:
             boxes = self._find_vehicles(img)
             if boxes:
-                vehicles = [self._describe(img, box, model, CROP_PADDING) for box in boxes]
+                vehicles = [self._describe(img, box, CROP_PADDING) for box in boxes]
             else:
-                vehicles = [self._describe(img, (0, 0, img.width, img.height), model)]
+                vehicles = [self._describe(img, (0, 0, img.width, img.height))]
         return {"width": img.width, "height": img.height, "found": bool(boxes), "vehicles": vehicles}
 
-    def video(self, path, output_path, model="b4", frame_skip=2, on_progress=None):
+    def video(self, path, output_path, frame_skip=2, on_progress=None):
         with self._video_lock:
             cars = process_video(
                 path,
                 output_path,
                 self._video_detector,
-                self._models[model],
+                self._classifier,
                 self.labels,
                 frame_skip,
                 on_progress,
@@ -78,7 +72,7 @@ class Recognizer:
             and box_area((x1, y1, x2, y2)) >= MIN_AREA_VS_LARGEST * box_area(boxes[0])
         ][:MAX_VEHICLES]
 
-    def _describe(self, img, box, model, padding=0.0):
+    def _describe(self, img, box, padding=0.0):
         x1, y1, x2, y2 = box
         pad_x, pad_y = padding * (x2 - x1), padding * (y2 - y1)
         crop = img.crop(
@@ -89,7 +83,7 @@ class Recognizer:
                 int(min(img.height, y2 + pad_y)),
             )
         )
-        probs = self._classify(crop, model)
+        probs = self._classify(crop)
         top = self._top(probs)
         return {
             "box": list(box),
@@ -100,13 +94,11 @@ class Recognizer:
             "color": self._color.read(crop),
         }
 
-    def _classify(self, crop, model):
-        net = self._models[model]
+    def _classify(self, crop):
+        large = torch.stack([VIEW_380(crop), VIEW_380(ImageOps.mirror(crop))])
+        small = VIEW_320(crop).unsqueeze(0)
         with torch.inference_mode():
-            probs = [net(torch.stack([VIEW_380(crop), VIEW_380(ImageOps.mirror(crop))])).softmax(1)]
-            if model == "b4":
-                probs.append(net(VIEW_320(crop).unsqueeze(0)).softmax(1))
-            return torch.cat(probs).mean(0)
+            return torch.cat([self._classifier(views).softmax(1) for views in (large, small)]).mean(0)
 
     def _top(self, probs, count=5):
         best = probs.topk(count)

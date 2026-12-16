@@ -50,7 +50,6 @@ async function loadInfo() {
     throw e;
   }
   $('n-class').textContent = state.info.classes;
-  $('model').append(...Object.entries(state.info.models).map(([key, name]) => new Option(name, key)));
   setupCompare();
   showSamples(state.info.samples);
 }

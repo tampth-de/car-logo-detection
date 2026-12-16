@@ -23,7 +23,7 @@ from starlette.staticfiles import StaticFiles
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.inference.recognizer import MODELS, Recognizer
+from src.inference.recognizer import Recognizer
 from src.knowledge.cars import BODIES, CAR_INFO, GARAGE, INFO_ROWS, PAINTS
 
 PORT = 8600
@@ -80,7 +80,6 @@ async def index(request):
 async def info(request):
     return JSONResponse(
         {
-            "models": MODELS,
             "classes": len(recognizer.labels),
             "brands": CAR_INFO,
             "rows": INFO_ROWS,
@@ -99,9 +98,9 @@ async def sample(request):
 
 async def recognize(request):
     async with request.form(max_files=1) as form:
-        file, model = form.get("file"), form.get("model", "b4")
-        if not hasattr(file, "read") or model not in MODELS:
-            return error("Thiếu ảnh hoặc chọn sai model.")
+        file = form.get("file")
+        if not hasattr(file, "read"):
+            return error("Chưa có ảnh.")
         if file.size > MAX_IMAGE_BYTES:
             return error("Ảnh lớn hơn 25 MB. Chọn ảnh nhỏ hơn.", 413)
         data = await file.read()
@@ -112,7 +111,7 @@ async def recognize(request):
         return error("Không đọc được ảnh này. Dùng file JPG, PNG hoặc WebP.")
 
     started = time.perf_counter()
-    result = await run_in_threadpool(recognizer.image, img, model)
+    result = await run_in_threadpool(recognizer.image, img)
     width, height = result["width"], result["height"]
     for vehicle in result["vehicles"]:
         vehicle["thumb"] = thumbnail(vehicle.pop("crop"))
@@ -122,11 +121,11 @@ async def recognize(request):
     return JSONResponse(result)
 
 
-def run_job(job_id, path, model):
+def run_job(job_id, path):
     job = jobs[job_id]
     try:
         cars = recognizer.video(
-            path, path.with_name("result.mp4"), model, on_progress=lambda done: job.update(progress=done)
+            path, path.with_name("result.mp4"), on_progress=lambda done: job.update(progress=done)
         )
         for car in cars:
             car["thumb"] = thumbnail(car.pop("crop"))
@@ -147,9 +146,9 @@ def drop_old_jobs():
 
 async def start_video(request):
     async with request.form(max_files=1) as form:
-        file, model = form.get("file"), form.get("model", "b4")
-        if not hasattr(file, "read") or model not in MODELS:
-            return error("Thiếu video hoặc chọn sai model.")
+        file = form.get("file")
+        if not hasattr(file, "read"):
+            return error("Chưa có video.")
         extension = Path(file.filename or "").suffix.lower()
         if extension not in VIDEO_TYPES:
             return error("Chỉ nhận video MP4, AVI, MOV hoặc MKV.")
@@ -164,7 +163,7 @@ async def start_video(request):
         with open(path, "wb") as out:
             await run_in_threadpool(shutil.copyfileobj, file.file, out)
     drop_old_jobs()
-    threading.Thread(target=run_job, args=(job_id, path, model), daemon=True).start()
+    threading.Thread(target=run_job, args=(job_id, path), daemon=True).start()
     return JSONResponse({"job": job_id})
 
 

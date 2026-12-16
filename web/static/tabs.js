@@ -14,7 +14,6 @@ export function openTab(name, focus = false) {
     if (open && focus) tab.focus();
   }
   state.tab = name;
-  $('pick').style.visibility = name === 'compare' ? 'hidden' : '';
   if (name !== 'video') $('video-el').pause();
   scrollTo(0, 0);
   updateShowroom();

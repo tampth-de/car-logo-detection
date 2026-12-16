@@ -23,7 +23,6 @@
         <button role="tab" id="t-video" aria-controls="p-video" aria-selected="false" tabindex="-1">Video</button>
         <button role="tab" id="t-compare" aria-controls="p-compare" aria-selected="false" tabindex="-1">So sánh</button>
       </div>
-      <label class="pick" id="pick"><span>Model</span><select id="model"></select></label>
     </header>
 
     <main>
@@ -55,7 +54,8 @@
               </div>
             </div>
           </div>
-          <div class="match"><div class="car tile" data-car></div><div class="cap" id="cap"></div></div>
+          <div class="match"><div class="car tile" data-car><p class="cap" id="cap" hidden></p></div></div>
+          <div class="more" id="more"></div>
           <div id="photo-result"></div>
         </div>
         <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" class="sr" tabindex="-1" aria-label="Chọn ảnh xe">

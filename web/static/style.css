@@ -236,13 +236,6 @@ header::before {
 .tabs button[aria-selected='true']::after {
   transform: none;
 }
-.pick {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--text-2);
-}
 select {
   appearance: none;
   background: rgba(13, 15, 20, 0.82)
@@ -603,47 +596,101 @@ body:not(.has3d) .credit {
   display: none;
 }
 .solo {
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.92fr) minmax(360px, 1fr);
-}
-.solo .match {
-  display: block;
+  --photo-height: min(255px, calc((100vw - 128px) * 0.19));
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr) minmax(360px, 0.8fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'yours match result'
+    'more more result';
 }
 .solo .stick {
+  grid-area: yours;
+  align-self: stretch;
+  position: static;
   min-height: 0;
+}
+.solo .match {
+  grid-area: match;
+  display: block;
+}
+.solo #photo-result {
+  grid-area: result;
 }
 .solo .stick .car {
   display: none !important;
 }
 #photo-view .tile {
-  width: 96%;
-  margin: 0 auto;
+  width: 100%;
   aspect-ratio: 1.52;
   cursor: default;
   min-height: 0;
 }
 .cap {
-  text-align: center;
-  width: 96%;
-  margin: 16px auto 0;
-  padding: 13px 14px 14px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  position: absolute;
+  left: 5%;
+  bottom: 8%;
+  max-width: 90%;
+  padding: 5px 12px 6px;
+  border-radius: 8px;
+  background: rgba(8, 9, 12, 0.86);
+  color: #fff;
+  font: 700 1.2rem/1.1 var(--display);
 }
 .cap b {
-  display: block;
-  font: 700 1.55rem/1.08 var(--display);
-  text-wrap: balance;
+  margin-left: 9px;
+  color: var(--road);
 }
-.cap span {
-  color: var(--text-2);
+.more {
+  grid-area: more;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.more:empty {
+  display: none;
+}
+.more img {
+  width: 100%;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+  object-position: 0;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.7),
+    0 18px 34px rgba(0, 0, 0, 0.6);
+  animation: appear 0.5s backwards;
+}
+.more img:nth-child(2) {
+  object-position: 50%;
+  animation-delay: 0.12s;
+}
+.more img:nth-child(3) {
+  object-position: 100%;
+  animation-delay: 0.24s;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 .solo #photo-stage {
-  display: block;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   align-self: stretch;
 }
-.solo #photo-stage .photo img {
-  max-height: calc(100dvh - 300px);
+.solo .photo {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+}
+.solo .frame {
+  width: min(100%, calc(var(--photo-height) * var(--ratio, 1.5)));
+}
+.solo #photo-stage .frame img {
+  width: 100%;
+  max-height: none;
 }
 .solo #photo-stage .bar {
   flex-direction: row;
@@ -1136,6 +1183,35 @@ video {
   text-shadow: 0 1px 8px #000;
 }
 
+@media (max-width: 1400px) {
+  .solo {
+    --photo-height: min(255px, calc((100vw - 488px) * 0.3825 - 80px));
+  }
+  .solo #photo-stage .bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 13px 14px 17px;
+    font-size: 0.94rem;
+  }
+  .solo #photo-stage .bar .acts {
+    gap: 8px;
+  }
+  .solo #photo-stage .btn {
+    min-height: 44px;
+    padding: 9px 11px;
+  }
+}
+@media (max-width: 1240px) {
+  .solo {
+    --photo-height: calc((100vw - 104px) * 0.3825 - 80px);
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      'yours match'
+      'result result'
+      'more more';
+  }
+}
 @media (max-width: 1000px) {
   .wrap {
     padding: 0 22px 20px;
@@ -1148,14 +1224,6 @@ video {
       rgba(6, 7, 10, 0) 34vh,
       rgba(6, 7, 10, 0.86) 56vh
     );
-  }
-  .pick {
-    margin-left: 0;
-    flex-basis: 100%;
-  }
-  .pick select {
-    flex: 1;
-    min-width: 0;
   }
   .hero {
     grid-template-columns: minmax(0, 1fr);
@@ -1186,9 +1254,17 @@ video {
   .solo {
     grid-template-columns: minmax(0, 1fr);
   }
-  #photo-view .tile,
-  .cap {
-    width: min(96%, 460px);
+  .solo {
+    --photo-height: 60vh;
+    grid-template-rows: none;
+    grid-template-areas: 'yours' 'match' 'more' 'result';
+  }
+  .more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .more img:first-child {
+    grid-column: 1 / -1;
   }
   .stick {
     position: static;
@@ -1201,6 +1277,9 @@ video {
   #photo-view .car {
     display: block;
     min-height: 34vh;
+  }
+  #photo-view .tile {
+    min-height: 0;
   }
   .cars {
     max-height: none;

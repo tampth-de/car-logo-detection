@@ -1,5 +1,5 @@
 export const state = {
-  info: { classes: 202, models: {}, brands: {}, rows: {}, garage: {}, paints: {}, bodies: {}, samples: 0 },
+  info: { classes: 202, brands: {}, rows: {}, garage: {}, paints: {}, bodies: {}, samples: 0 },
   wall: { names: [], brands: [], cols: 16, rows: 13 },
   tab: 'photo',
   photo: { phase: 'idle', car: null },

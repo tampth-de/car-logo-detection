@@ -40,10 +40,9 @@ export async function api(url) {
   return data;
 }
 
-export function upload(url, file, model, onProgress) {
+export function upload(url, file, onProgress) {
   const body = new FormData();
   body.append('file', file, file.name || 'anh.png');
-  body.append('model', model);
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open('POST', url);

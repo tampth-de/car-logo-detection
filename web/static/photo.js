@@ -4,7 +4,8 @@ import { flashLights, updateShowroom } from './showroom.js';
 import { resultCar, state } from './state.js';
 import { openTab } from './tabs.js';
 
-let photo = null;
+const GALLERY_COUNT = 3;
+
 let result = null;
 let latestRun = 0;
 
@@ -23,8 +24,19 @@ function setPhase(phase, car = null) {
   updateShowroom();
 }
 
-function showCaption(title, text) {
-  $('cap').replaceChildren(el('b', { textContent: title }), el('span', { textContent: text }));
+function clearMatch() {
+  $('cap').hidden = true;
+  $('more').replaceChildren();
+}
+
+function showMatch(car, certain) {
+  clearMatch();
+  $('cap').hidden = certain;
+  $('cap').replaceChildren(`${fullName(car)} `, el('b', { textContent: percent(car.prob) }));
+  if (car.brand === 'VinFast') return;
+  const src = `/scene/photos/${state.wall.names.indexOf(car.name)}.webp`;
+  const alt = `Ảnh khác của ${fullName(car)}`;
+  $('more').append(...Array.from({ length: GALLERY_COUNT }, () => el('img', { src, alt })));
 }
 
 function clearBoxes() {
@@ -37,12 +49,11 @@ export async function recognize(file) {
     updateShowroom();
     return;
   }
-  photo = file;
   const run = ++latestRun;
   showError('photo-err');
   showWaiting(file);
   try {
-    const data = await upload('/api/recognize', file, $('model').value);
+    const data = await upload('/api/recognize', file);
     if (run !== latestRun) return;
     result = data;
     setBusy(false);
@@ -61,6 +72,7 @@ function showWaiting(file) {
   const img = $('photo-img');
   URL.revokeObjectURL(img.src);
   img.src = URL.createObjectURL(file);
+  img.onload = () => $('frame').style.setProperty('--ratio', img.naturalWidth / img.naturalHeight);
   clearBoxes();
   $('photo-drop').hidden = true;
   $('photo-view').hidden = false;
@@ -73,7 +85,7 @@ function showWaiting(file) {
       el('div', { className: 'lane' }),
     ),
   );
-  showCaption('Đang dò trong kho', `${state.info.classes} loại xe`);
+  clearMatch();
   setBusy(true);
   announce('Đang nhận diện');
   scrollTo(0, 0);
@@ -82,7 +94,7 @@ function showWaiting(file) {
 
 function resetPhoto() {
   latestRun++;
-  photo = result = null;
+  result = null;
   setBusy(false);
   $('photo-view').hidden = true;
   $('photo-drop').hidden = false;
@@ -144,7 +156,7 @@ function unsureNote() {
       'div',
       { className: 'note' },
       el('b', { textContent: 'Chưa chắc đây là xe gì' }),
-      'Có thể xe này không nằm trong các loại model đã học, hoặc ảnh bị khuất. Thử ảnh rõ hơn, chụp chếch phía trước.',
+      'Có thể xe này không nằm trong các loại xe máy đã học, hoặc ảnh bị khuất. Thử ảnh rõ hơn, chụp chếch phía trước.',
     ),
   ];
 }
@@ -196,13 +208,6 @@ function brandFacts(brand) {
   return details(`Về ${brand}`, false, el('dl', { className: 'facts' }, ...rows), compare);
 }
 
-function tileNote(car, isBest, sure) {
-  if (!isBest) return `Ứng viên khác, ${percent(car.prob)}`;
-  return sure
-    ? `Ô này trong kho ${state.info.classes} loại xe`
-    : `Giống nhất trong kho, mới ${percent(car.prob)}`;
-}
-
 function drawResult(index, fresh = false) {
   const { vehicles } = result;
   const { top, kind, color, confident: sure } = vehicles[index];
@@ -211,7 +216,7 @@ function drawResult(index, fresh = false) {
 
   const showOnWall = (car) => {
     const isBest = car === best;
-    showCaption(fullName(car), tileNote(car, isBest, sure));
+    showMatch(car, sure && isBest);
     setPhase('done', resultCar(car.name, kind, color, sure && isBest));
   };
   const spec = [
@@ -263,5 +268,4 @@ export function setupPhoto() {
     target.value = '';
   };
   $('photo-reset').onclick = resetPhoto;
-  $('model').onchange = () => photo && recognize(photo);
 }

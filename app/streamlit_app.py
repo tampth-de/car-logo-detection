@@ -13,13 +13,16 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.inference.recognizer import MODELS, Recognizer
+from src.inference.recognizer import Recognizer
 from src.knowledge.cars import BODIES, CAR_INFO, GARAGE, INFO_ROWS, PAINTS
 
 IMAGE_TYPES = ["jpg", "jpeg", "png", "webp"]
 VIDEO_TYPES = ["mp4", "avi", "mov", "mkv"]
 LONG_NAME = 11
 VINFAST = "VinFast"
+GALLERY_COUNT = 3
+TILE_RATIO = 1.52
+WALL_NAMES = json.loads((ROOT / "app/static/scene/kho.json").read_text(encoding="utf-8"))["names"]
 
 esc = html.escape
 
@@ -49,8 +52,8 @@ def pitch(title, text):
     show(f'<div class="pitch"><div class="t">{title}</div><div class="s">{text}</div></div>')
 
 
-def car_bay(size="big"):
-    show(f'<div class="carbay {size}"></div>')
+def car_bay(size="big", label=""):
+    show(f'<div class="carbay {size}">{label}</div>')
 
 
 def scene(view, kind=None, color=None, find=None, sure=True, brands=None):
@@ -82,8 +85,8 @@ def get_recognizer():
 
 
 @st.cache_data(show_spinner=False, max_entries=20)
-def recognize(data, model):
-    return get_recognizer().image(Image.open(io.BytesIO(data)), model)
+def recognize(data):
+    return get_recognizer().image(Image.open(io.BytesIO(data)))
 
 
 def draw_boxes(data, result, chosen):
@@ -122,7 +125,7 @@ def show_vehicle(vehicle):
             show_headline(best)
         else:
             show(
-                '<div class="note"><b>Chưa chắc đây là xe gì</b>Có thể xe này không nằm trong các loại model đã học, '
+                '<div class="note"><b>Chưa chắc đây là xe gì</b>Có thể xe này không nằm trong các loại xe máy đã học, '
                 "hoặc ảnh bị khuất. Thử ảnh rõ hơn, chụp chếch phía trước.</div>"
             )
         color = vehicle["color"]
@@ -164,22 +167,25 @@ def show_photo_result(data, result, chosen, bay, stage):
             scene("result", vehicle["kind"], vehicle["color"]["hex"], find=best["name"])
             stage.image(photo, width=520)
             return
-        yours, wall = st.columns([1.15, 1], gap="medium")
-        yours.image(photo, width="stretch")
+        yours, wall = st.columns(2, gap="medium")
+        framed = ImageOps.pad(photo, (photo.width, round(photo.width / TILE_RATIO)), color="#050608")
+        yours.image(framed, width="stretch")
         with wall:
-            car_bay("tile")
-            note = (
-                "Ô này trong kho 202 loại xe"
-                if sure
-                else f"Giống nhất trong kho, mới {percent(best['prob'])}"
-            )
-            show(
-                f'<div class="cap"><div class="t">{esc(full_name(best))}</div><div class="s">{note}</div></div>'
-            )
+            label = f'<div class="cap">{esc(full_name(best))} <b>{percent(best["prob"])}</b></div>'
+            car_bay("tile", "" if sure else label)
             scene("tile", find=best["name"], sure=sure)
+        show_gallery(best)
 
 
-def photo_tab(model):
+def show_gallery(car):
+    if car["brand"] == VINFAST:
+        return
+    src = f"/app/static/scene/photos/{WALL_NAMES.index(car['name'])}.webp"
+    image = f'<img src="{src}" alt="Ảnh khác của {esc(full_name(car))}">'
+    show(f'<div class="more">{image * GALLERY_COUNT}</div>')
+
+
+def photo_tab():
     left, right = st.columns([1.2, 1], gap="large")
     with left:
         intro = st.container()
@@ -209,7 +215,7 @@ def photo_tab(model):
     data = file.getvalue()
     try:
         with left, st.spinner("Đang nhận diện…"):
-            result = recognize(data, model)
+            result = recognize(data)
     except (UnidentifiedImageError, OSError):
         stage.error("Không đọc được ảnh này. Dùng file JPG, PNG hoặc WebP.")
         return
@@ -231,7 +237,7 @@ def photo_tab(model):
         stage.caption("Không tách được xe khỏi nền nên đã xét cả ảnh.")
 
 
-def analyze_video(clip, model, frame_skip):
+def analyze_video(clip, frame_skip):
     st.session_state.pop("video", None)
     folder = Path(tempfile.mkdtemp(prefix="carvision_"))
     path, output = folder / f"video{Path(clip.name).suffix.lower()}", folder / "result.mp4"
@@ -242,7 +248,6 @@ def analyze_video(clip, model, frame_skip):
         cars = get_recognizer().video(
             path,
             output,
-            model,
             frame_skip,
             on_progress=lambda done: bar.progress(done, f"{message}, {done:.0%}"),
         )
@@ -293,7 +298,7 @@ def show_cars(cars):
         )
 
 
-def video_tab(model):
+def video_tab():
     left, right = st.columns([1.2, 1], gap="large")
     with left:
         intro = st.container()
@@ -307,7 +312,7 @@ def video_tab(model):
                 help="Số lớn chạy nhanh hơn nhưng dễ sót xe chạy nhanh.",
             )
             if st.button("Tìm xe trong video", type="primary", width="stretch"):
-                analyze_video(clip, model, frame_skip)
+                analyze_video(clip, frame_skip)
 
     done = st.session_state.get("video")
     if not clip or (done and done["id"] != clip.file_id):
@@ -372,18 +377,14 @@ def main():
     with st.container(key="bg"):
         st.iframe("/app/static/scene/background.html", height=10)
 
-    logo, picker = st.columns([2, 1], vertical_alignment="center")
-    with logo:
-        show(brand_plate("CARVISION", "logo"))
-    with picker:
-        model = st.selectbox("Model", list(MODELS), format_func=MODELS.get, label_visibility="collapsed")
+    show(brand_plate("CARVISION", "logo"))
 
     get_recognizer()
     photo, video, compare = st.tabs(["Ảnh", "Video", "So sánh"])
     with photo:
-        photo_tab(model)
+        photo_tab()
     with video:
-        video_tab(model)
+        video_tab()
     with compare:
         compare_tab()
     st.caption("Xe 3D chỉ để minh họa. [Tác giả các mẫu xe](/app/static/scene/NGUON.txt)")

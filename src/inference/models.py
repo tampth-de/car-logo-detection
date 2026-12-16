@@ -33,12 +33,6 @@ def load_efficientnet():
     return model.eval(), labels
 
 
-def load_resnet():
-    model = timm.create_model("resnet50", num_classes=len(STANFORD_LABELS))
-    model.load_state_dict(load_weights("resnet50_robust_best.pth"))
-    return model.eval()
-
-
 def load_yolo(name="yolo11n.pt"):
     return YOLO(str(MODELS_DIR / name))
 

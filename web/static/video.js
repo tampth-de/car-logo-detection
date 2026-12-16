@@ -38,7 +38,7 @@ export async function analyzeVideo(file) {
   announce('Đang xử lý video');
   try {
     const onSending = (done) => run === latestRun && showProgress(done, 'Đang gửi video');
-    const { job } = await upload('/api/video', file, $('model').value, onSending);
+    const { job } = await upload('/api/video', file, onSending);
     const cars = await waitForCars(job, run);
     if (!cars) return;
     $('video-el').src = `/api/video/${job}/result.mp4`;
