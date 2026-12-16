@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Nền 3D CarVision</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&display=swap">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0B0D11; overflow: hidden; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
+    canvas.on { opacity: 1; }
+    .no3d { background: #0B0D11 url(poster.jpg) center / cover; }
+  </style>
+  <script type="importmap">{"imports": {"three": "./vendor/three.module.js"}}</script>
+  <script type="module" src="./background.js"></script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+</body>
+</html>

@@ -1,0 +1,371 @@
+{
+  "Acura": {
+    "origin": "Nhật/Mỹ",
+    "price": "1.5-3 tỷ",
+    "models": "MDX, RDX, TL",
+    "pros": "sang trọng, đáng tin cậy, giá hợp lý hơn BMW/Mercedes",
+    "cons": "ít phổ biến ở VN, khó tìm phụ tùng"
+  },
+  "AM General": {
+    "note": "Hãng xe quân sự Mỹ. Nổi tiếng với Hummer H1. Xe cực kỳ bền bỉ, off-road tốt nhưng tốn xăng và cồng kềnh. Hiếm thấy ở VN."
+  },
+  "Aston Martin": {
+    "origin": "Anh",
+    "price": "5-50 tỷ VND",
+    "models": "DB9, Vantage, Rapide",
+    "pros": "thiết kế đỉnh, lái cực thú vị",
+    "cons": "giá bảo dưỡng rất cao",
+    "note": "Xe thể thao siêu sang, biểu tượng của James Bond."
+  },
+  "Audi": {
+    "origin": "Đức",
+    "price": "1.4-8 tỷ",
+    "models": "A4, A6, A8, Q5, Q7, TT",
+    "pros": "nội thất tinh tế, công nghệ đỉnh, vận hành êm ái, hệ dẫn động quattro",
+    "cons": "bảo dưỡng đắt, khó tìm phụ tùng"
+  },
+  "Bentley": {
+    "origin": "Anh",
+    "price": "15-50 tỷ VND",
+    "models": "Continental GT, Mulsanne, Bentayga",
+    "pros": "sang trọng tột đỉnh, động cơ W12 cực mạnh",
+    "cons": "giá cực đắt, tốn xăng",
+    "note": "Siêu xe sang trọng."
+  },
+  "BMW": {
+    "origin": "Đức",
+    "price": "1.5-10 tỷ",
+    "models": "3 Series, 5 Series, 7 Series, X3, X5, X6, M3, M5",
+    "pros": "cảm giác lái tuyệt vời, thiết kế sang trọng, động cơ mạnh mẽ",
+    "cons": "bảo dưỡng đắt, tốn nhiên liệu, linh kiện giá cao"
+  },
+  "Buick": {
+    "origin": "Mỹ",
+    "price": "800tr-2 tỷ VND",
+    "models": "LaCrosse, Enclave, Envision",
+    "pros": "êm ái, thoải mái, giá tốt hơn xe Đức",
+    "cons": "ít phổ biến ở VN",
+    "note": "Xe sedan/SUV cao cấp của GM."
+  },
+  "Cadillac": {
+    "origin": "Mỹ",
+    "price": "2-8 tỷ",
+    "models": "CTS, Escalade, SRX",
+    "pros": "sang trọng kiểu Mỹ, nội thất rộng rãi, động cơ mạnh",
+    "cons": "tốn xăng, bảo dưỡng đắt",
+    "note": "Xe sang trọng hàng đầu Mỹ."
+  },
+  "Chevrolet": {
+    "origin": "Mỹ",
+    "price": "600tr-3 tỷ",
+    "models": "Camaro, Corvette, Silverado, Tahoe, Cruze, Colorado",
+    "pros": "mạnh mẽ, đa dạng, giá tốt",
+    "cons": "tốn xăng, bảo dưỡng khó ở VN"
+  },
+  "Chrysler": {
+    "origin": "Mỹ",
+    "models": "300, Sebring, Town & Country",
+    "pros": "rộng rãi, thoải mái",
+    "cons": "độ bền không bằng xe Nhật, ít phổ biến ở VN",
+    "note": "Xe sedan/minivan tầm trung."
+  },
+  "Daewoo": {
+    "origin": "Hàn Quốc (nay là GM Korea)",
+    "models": "Lanos, Nubira, Matiz",
+    "pros": "giá rẻ, tiết kiệm xăng",
+    "cons": "chất lượng thấp, đã ngừng sản xuất",
+    "note": "Xe phổ thông giá rẻ."
+  },
+  "Dodge": {
+    "origin": "Mỹ",
+    "price": "800tr-5 tỷ VND",
+    "models": "Challenger, Charger, Durango, Ram",
+    "pros": "động cơ cực mạnh, thiết kế cá tính",
+    "cons": "tốn xăng kinh khủng",
+    "note": "Xe muscle car và SUV/pickup."
+  },
+  "Eagle": {
+    "models": "Eagle Talon, Vision",
+    "note": "Hãng xe Mỹ đã ngừng hoạt động từ 1998. Hiếm thấy hiện nay."
+  },
+  "Ferrari": {
+    "origin": "Ý",
+    "price": "10-100 tỷ VND",
+    "models": "458, 488, F40, LaFerrari",
+    "pros": "tốc độ đỉnh cao, thiết kế đẹp xuất sắc, âm thanh động cơ tuyệt vời",
+    "cons": "giá cực đắt, bảo dưỡng siêu tốn kém",
+    "note": "Siêu xe huyền thoại."
+  },
+  "FIAT": {
+    "origin": "Ý",
+    "models": "500, Punto, Bravo",
+    "pros": "thiết kế châu Âu đẹp, tiết kiệm xăng, dễ đỗ xe",
+    "cons": "độ bền trung bình, ít phổ biến ở VN",
+    "note": "Xe cỡ nhỏ, giá tầm trung."
+  },
+  "Fisker": {
+    "models": "Karma",
+    "note": "Hãng xe điện/hybrid Mỹ. Xe hybrid sang trọng, thiết kế ấn tượng nhưng hãng đã phá sản 2013."
+  },
+  "Ford": {
+    "origin": "Mỹ",
+    "price": "600tr-3 tỷ",
+    "models": "Ranger, Everest, Explorer, Mustang, F-150, Fusion",
+    "pros": "đa dạng, mạnh mẽ, off-road tốt (Ranger/Everest), Mustang huyền thoại",
+    "cons": "tốn xăng, bảo dưỡng đắt hơn xe Nhật"
+  },
+  "Geo": {
+    "models": "Metro, Tracker",
+    "note": "Hãng xe nhỏ của GM, đã ngừng hoạt động 1997. Xe nhỏ tiết kiệm xăng."
+  },
+  "GMC": {
+    "origin": "Mỹ",
+    "models": "Sierra, Yukon, Terrain",
+    "pros": "mạnh mẽ, tải trọng cao, bền bỉ",
+    "cons": "tốn xăng, cồng kềnh",
+    "note": "Xe tải và SUV hạng nặng của GM."
+  },
+  "Honda": {
+    "origin": "Nhật",
+    "price": "400tr-2 tỷ",
+    "models": "City, Civic, CR-V, HR-V, Accord, Odyssey",
+    "pros": "tiết kiệm nhiên liệu, độ tin cậy cao, dễ bảo dưỡng",
+    "cons": "nội thất đơn giản, cách âm chưa tốt, thiết kế bình thường"
+  },
+  "HUMMER": {
+    "origin": "Mỹ",
+    "models": "H1, H2, H3",
+    "pros": "off-road đỉnh, cực bền",
+    "cons": "tốn xăng khủng khiếp, quá to để đi phố",
+    "note": "Xe off-road cực mạnh, dựa trên xe quân sự."
+  },
+  "Hyundai": {
+    "origin": "Hàn Quốc",
+    "price": "400tr-1.5 tỷ",
+    "models": "i10, Grand i10, Accent, Elantra, Tucson, Santa Fe, Sonata",
+    "pros": "thiết kế hiện đại, nhiều tính năng, giá tốt, bảo hành dài",
+    "cons": "giữ giá kém hơn xe Nhật, độ bền chưa bằng Toyota"
+  },
+  "Infiniti": {
+    "origin": "Nhật (thương hiệu cao cấp của Nissan)",
+    "price": "1.5-4 tỷ VND",
+    "models": "Q50, QX60, FX",
+    "pros": "sang trọng, lái thú vị, tin cậy",
+    "cons": "ít phổ biến ở VN, khó tìm phụ tùng"
+  },
+  "Isuzu": {
+    "origin": "Nhật",
+    "models": "D-Max, mu-X, Trooper",
+    "pros": "bền bỉ, tiết kiệm dầu diesel, tải trọng tốt",
+    "cons": "nội thất đơn giản",
+    "note": "Nổi tiếng với xe tải và pickup."
+  },
+  "Jaguar": {
+    "origin": "Anh",
+    "price": "2-8 tỷ",
+    "models": "XE, XF, XJ, F-Pace, E-Pace",
+    "pros": "thiết kế sang trọng kiểu Anh, lái thú vị, động cơ mạnh",
+    "cons": "độ tin cậy kém hơn Đức, bảo dưỡng đắt"
+  },
+  "Jeep": {
+    "origin": "Mỹ",
+    "price": "1-4 tỷ",
+    "models": "Wrangler, Grand Cherokee, Cherokee, Renegade",
+    "pros": "off-road cực tốt, kiểu dáng cổ điển iconic",
+    "cons": "đi phố không êm, tốn xăng"
+  },
+  "Kia": {
+    "origin": "Hàn Quốc",
+    "price": "400tr-1.2 tỷ",
+    "models": "Morning, Seltos, Sportage, Sorento, K3, Carnival",
+    "pros": "thiết kế trẻ trung, giá tốt, nhiều tính năng",
+    "cons": "độ bền chưa bằng xe Nhật"
+  },
+  "Lamborghini": {
+    "origin": "Ý",
+    "price": "15-100 tỷ VND",
+    "models": "Aventador, Huracan, Urus",
+    "pros": "tốc độ đỉnh, thiết kế cực kỳ ấn tượng, âm thanh động cơ tuyệt vời",
+    "cons": "giá cực kỳ đắt đỏ",
+    "note": "Siêu xe huyền thoại."
+  },
+  "Land Rover": {
+    "origin": "Anh",
+    "price": "2-10 tỷ",
+    "models": "Defender, Discovery, Range Rover, Freelander",
+    "pros": "off-road đỉnh cao, sang trọng, địa hình mọi loại",
+    "cons": "độ tin cậy kém, bảo dưỡng đắt"
+  },
+  "Lexus": {
+    "origin": "Nhật (cao cấp Toyota)",
+    "price": "2-10 tỷ",
+    "models": "IS, ES, LS, RX, LX",
+    "pros": "độ tin cậy cao nhất phân khúc sang, êm ái, bảo dưỡng tốt",
+    "cons": "lái chưa thú vị như BMW"
+  },
+  "Lincoln": {
+    "origin": "Mỹ (thương hiệu cao cấp của Ford)",
+    "price": "2-5 tỷ VND",
+    "models": "Navigator, MKZ, Continental",
+    "pros": "sang trọng kiểu Mỹ, rộng rãi, thoải mái",
+    "cons": "ít phổ biến ở VN"
+  },
+  "Lotus": {
+    "origin": "Anh",
+    "models": "Elise, Evora, Exige",
+    "pros": "nhẹ nhất trong các xe thể thao, cảm giác lái thuần túy",
+    "cons": "không tiện nghi, giá cao",
+    "note": "Xe thể thao hạng nhẹ."
+  },
+  "Maserati": {
+    "origin": "Ý",
+    "price": "4-15 tỷ",
+    "models": "Ghibli, Quattroporte, Levante",
+    "pros": "thiết kế Ý sang trọng, âm thanh động cơ tuyệt vời",
+    "cons": "độ tin cậy thấp, bảo dưỡng cực đắt"
+  },
+  "Maybach": {
+    "origin": "Đức (thương hiệu siêu sang của Mercedes)",
+    "price": "15-50 tỷ VND",
+    "pros": "sang trọng tột đỉnh, nội thất như phòng khách",
+    "cons": "giá cực đắt",
+    "note": "Xe sedan siêu sang."
+  },
+  "Mazda": {
+    "origin": "Nhật",
+    "price": "600tr-1.5 tỷ",
+    "models": "Mazda2, Mazda3, Mazda6, CX-3, CX-5, CX-8, MX-5",
+    "pros": "thiết kế Kodo đẹp nhất phân khúc, lái thú vị, tiết kiệm xăng SkyActiv",
+    "cons": "không gian hơi hẹp, giá cao hơn đối thủ cùng phân khúc"
+  },
+  "McLaren": {
+    "origin": "Anh",
+    "price": "15-100 tỷ VND",
+    "models": "570S, 720S, P1",
+    "pros": "hiệu suất đỉnh cao, công nghệ F1, nhẹ nhất",
+    "cons": "không thực dụng, giá cực đắt",
+    "note": "Siêu xe F1."
+  },
+  "Mercedes-Benz": {
+    "origin": "Đức",
+    "price": "1.5-15 tỷ",
+    "models": "C-Class, E-Class, S-Class, GLC, GLE, GLS, AMG",
+    "pros": "sang trọng đỉnh cao, êm ái, công nghệ tiên tiến, đẳng cấp xã hội",
+    "cons": "giá bán và bảo dưỡng rất cao"
+  },
+  "Mercury": {
+    "models": "Montego, Sable",
+    "note": "Hãng xe Mỹ của Ford, đã ngừng hoạt động 2011. Xe phổ thông tầm trung."
+  },
+  "MINI": {
+    "origin": "Anh (thuộc BMW)",
+    "price": "1-2 tỷ",
+    "models": "Cooper, Countryman, Clubman",
+    "pros": "thiết kế cổ điển đáng yêu, lái thú vị, cá tính",
+    "cons": "hẹp, tốn xăng, bảo dưỡng đắt"
+  },
+  "Mitsubishi": {
+    "origin": "Nhật",
+    "price": "500tr-1.5 tỷ",
+    "models": "Xpander, Outlander, Pajero, Triton, Attrage",
+    "pros": "bền, off-road tốt (Pajero/Triton), giá hợp lý",
+    "cons": "công nghệ không tiên tiến bằng đối thủ"
+  },
+  "Nissan": {
+    "origin": "Nhật",
+    "price": "500tr-2 tỷ",
+    "models": "Sunny, Almera, X-Trail, Navara, Patrol, GT-R",
+    "pros": "bền bỉ, tiết kiệm xăng, GT-R huyền thoại",
+    "cons": "thiết kế bình thường, giữ giá kém hơn Toyota"
+  },
+  "Plymouth": {
+    "models": "Barracuda, Road Runner",
+    "note": "Hãng xe Mỹ của Chrysler, ngừng hoạt động 2001. Xe muscle car cổ điển."
+  },
+  "Porsche": {
+    "origin": "Đức",
+    "price": "3-20 tỷ",
+    "models": "911, Cayenne, Macan, Panamera, Taycan",
+    "pros": "hiệu suất đỉnh cao, chất lượng xuất sắc, độ tin cậy tốt nhất trong xe sang",
+    "cons": "giá cao, không gian hẹp"
+  },
+  "Ram": {
+    "origin": "Mỹ (tách từ Dodge)",
+    "models": "Ram 1500, 2500, ProMaster",
+    "pros": "tải trọng cao, mạnh mẽ, nội thất sang",
+    "cons": "tốn xăng, cồng kềnh",
+    "note": "Xe pickup và van."
+  },
+  "Rolls-Royce": {
+    "origin": "Anh",
+    "price": "20-100 tỷ VND",
+    "models": "Ghost, Phantom, Wraith, Cullinan",
+    "pros": "sang trọng tuyệt đối, êm nhất thế giới, đẳng cấp tối thượng",
+    "cons": "giá không tưởng",
+    "note": "Đỉnh cao sang trọng toàn cầu."
+  },
+  "Scion": {
+    "models": "tC, xB, FR-S",
+    "note": "Thương hiệu của Toyota (Mỹ), ngừng 2016. Xe trẻ trung, giá rẻ hơn Toyota."
+  },
+  "smart": {
+    "origin": "Đức (Mercedes)",
+    "models": "fortwo, forfour",
+    "pros": "dễ đỗ xe, tiết kiệm xăng tốt",
+    "cons": "chật, không an toàn bằng xe lớn",
+    "note": "Xe siêu nhỏ đô thị."
+  },
+  "Spyker": {
+    "note": "Hãng xe siêu sang Hà Lan. Sản xuất số lượng rất ít. Thiết kế độc đáo, giá cực đắt."
+  },
+  "Subaru": {
+    "origin": "Nhật",
+    "price": "800tr-2 tỷ",
+    "models": "Outback, Forester, Impreza, WRX, BRZ",
+    "pros": "hệ dẫn động AWD Symmetrical, bền bỉ, an toàn cao",
+    "cons": "ít phổ biến ở VN"
+  },
+  "Suzuki": {
+    "origin": "Nhật",
+    "price": "300tr-800tr",
+    "models": "Swift, Ertiga, XL7, Vitara, Jimny",
+    "pros": "giá rẻ, tiết kiệm xăng, linh hoạt đô thị",
+    "cons": "động cơ nhỏ, nội thất đơn giản"
+  },
+  "Tesla": {
+    "origin": "Mỹ",
+    "price": "2-5 tỷ",
+    "models": "Model S, Model 3, Model X, Model Y",
+    "pros": "công nghệ AI đỉnh, tăng tốc nhanh nhất, chi phí vận hành thấp",
+    "cons": "hạ tầng sạc ở VN còn hạn chế",
+    "note": "Xe điện hàng đầu thế giới."
+  },
+  "Toyota": {
+    "origin": "Nhật",
+    "price": "500tr-2 tỷ",
+    "models": "Vios, Altis, Camry, Fortuner, Innova, Hilux, Land Cruiser, RAV4",
+    "pros": "bền bỉ nhất thị trường, tiết kiệm nhiên liệu, giữ giá tốt, dễ bảo dưỡng, phụ tùng rẻ",
+    "cons": "thiết kế chưa nổi bật, nội thất đơn giản"
+  },
+  "VinFast": {
+    "origin": "Việt Nam",
+    "price": "400tr-1.5 tỷ",
+    "models": "VF3, VF5, VF6, VF7, VF8, VF9",
+    "pros": "xe điện, hỗ trợ nội địa, công nghệ hiện đại",
+    "cons": "hạ tầng sạc chưa phủ rộng, thương hiệu mới"
+  },
+  "Volkswagen": {
+    "origin": "Đức",
+    "price": "800tr-2 tỷ",
+    "models": "Golf, Polo, Tiguan, Passat, Touareg",
+    "pros": "chất lượng Đức, lái thú vị, an toàn cao",
+    "cons": "bảo dưỡng đắt hơn xe Nhật"
+  },
+  "Volvo": {
+    "origin": "Thụy Điển",
+    "price": "1.5-4 tỷ",
+    "models": "XC60, XC90, S60, V90",
+    "pros": "an toàn nhất thế giới, thiết kế Scandinavian tinh tế, bền bỉ",
+    "cons": "ít phổ biến ở VN, khó tìm phụ tùng"
+  }
+}

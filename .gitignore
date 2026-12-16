@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+data/
+output/
+models/*
+!models/.gitkeep
+src/chatbot/
+tools/xe3d/
+.streamlit/secrets.toml
+.vscode/

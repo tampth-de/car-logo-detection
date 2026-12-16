@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.glb binary
+*.bin binary
+*.webp binary
+*.jpg binary
+app/static/scene/vendor/** linguist-vendored -text

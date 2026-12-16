@@ -1,0 +1,267 @@
+import { compareWith } from './compare.js';
+import { $, announce, capitalize, el, fullName, percent, showError, upload } from './dom.js';
+import { flashLights, updateShowroom } from './showroom.js';
+import { resultCar, state } from './state.js';
+import { openTab } from './tabs.js';
+
+let photo = null;
+let result = null;
+let latestRun = 0;
+
+const details = (title, open, ...content) =>
+  el('details', { open }, el('summary', { textContent: title }), ...content);
+
+const row = (title, ...value) => el('div', {}, el('dt', { textContent: title }), el('dd', {}, ...value));
+
+function setBusy(busy) {
+  $('photo-stage').classList.toggle('busy', busy);
+  $('photo-lane').hidden = !busy;
+}
+
+function setPhase(phase, car = null) {
+  Object.assign(state.photo, { phase, car });
+  updateShowroom();
+}
+
+function showCaption(title, text) {
+  $('cap').replaceChildren(el('b', { textContent: title }), el('span', { textContent: text }));
+}
+
+function clearBoxes() {
+  for (const box of $('frame').querySelectorAll('.box')) box.remove();
+}
+
+export async function recognize(file) {
+  if (!file.type.startsWith('image/')) {
+    showError('photo-err', 'File này không phải ảnh. Dùng JPG, PNG hoặc WebP.');
+    updateShowroom();
+    return;
+  }
+  photo = file;
+  const run = ++latestRun;
+  showError('photo-err');
+  showWaiting(file);
+  try {
+    const data = await upload('/api/recognize', file, $('model').value);
+    if (run !== latestRun) return;
+    result = data;
+    setBusy(false);
+    drawResult(0, true);
+    flashLights();
+    const found = data.found ? `${data.vehicles.length} xe` : 'Không tách được xe, đã xét cả ảnh';
+    $('photo-info').textContent = `${found}, ${data.seconds.toLocaleString('vi')} giây`;
+  } catch (e) {
+    if (run !== latestRun) return;
+    showError('photo-err', e.message);
+    resetPhoto();
+  }
+}
+
+function showWaiting(file) {
+  const img = $('photo-img');
+  URL.revokeObjectURL(img.src);
+  img.src = URL.createObjectURL(file);
+  clearBoxes();
+  $('photo-drop').hidden = true;
+  $('photo-view').hidden = false;
+  $('photo-info').textContent = 'Đang nhận diện';
+  $('photo-result').replaceChildren(
+    el(
+      'div',
+      { className: 'panel wait busy' },
+      el('p', { textContent: 'Đang xem xe' }),
+      el('div', { className: 'lane' }),
+    ),
+  );
+  showCaption('Đang dò trong kho', `${state.info.classes} loại xe`);
+  setBusy(true);
+  announce('Đang nhận diện');
+  scrollTo(0, 0);
+  setPhase('busy');
+}
+
+function resetPhoto() {
+  latestRun++;
+  photo = result = null;
+  setBusy(false);
+  $('photo-view').hidden = true;
+  $('photo-drop').hidden = false;
+  $('photo-result').replaceChildren();
+  setPhase('idle');
+}
+
+function drawBoxes(chosen, fresh) {
+  clearBoxes();
+  $('frame').classList.toggle('fresh', fresh);
+  if (!result.found) return;
+  result.vehicles.forEach((vehicle, i) => {
+    const [left, top, width, height] = vehicle.box.map((value) => `${value * 100}%`);
+    $('frame').append(
+      el('button', {
+        className: 'box',
+        style: `left:${left};top:${top};width:${width};height:${height}`,
+        'data-n': i + 1,
+        'aria-label': `Xe ${i + 1}: ${fullName(vehicle.top[0])}`,
+        'aria-pressed': i === chosen,
+        onclick: () => drawResult(i),
+      }),
+    );
+  });
+}
+
+function vehiclePicker(chosen) {
+  const buttons = result.vehicles.map((vehicle, i) =>
+    el(
+      'button',
+      { 'aria-pressed': i === chosen, onclick: () => drawResult(i) },
+      el('img', { src: vehicle.thumb, alt: '' }),
+      `Xe ${i + 1}`,
+    ),
+  );
+  return el('div', { className: 'who' }, ...buttons);
+}
+
+function headline(best) {
+  return [
+    el(
+      'div',
+      { className: 'name' },
+      el(
+        'div',
+        {},
+        el('p', { textContent: best.brand }),
+        el('h2', { className: best.model.length > 11 ? 'long' : '', textContent: best.model }),
+      ),
+      el('div', { className: 'score' }, el('b', { textContent: percent(best.prob) }), 'độ tin cậy'),
+    ),
+    el('div', { className: 'track', style: `--p:${best.prob * 100}%` }, el('div', { className: 'lane' })),
+  ];
+}
+
+function unsureNote() {
+  return [
+    el(
+      'div',
+      { className: 'note' },
+      el('b', { textContent: 'Chưa chắc đây là xe gì' }),
+      'Có thể xe này không nằm trong các loại model đã học, hoặc ảnh bị khuất. Thử ảnh rõ hơn, chụp chếch phía trước.',
+    ),
+  ];
+}
+
+function tileStyle(name) {
+  const { names, cols, rows } = state.wall;
+  const slot = names.indexOf(name);
+  const x = ((slot % cols) / (cols - 1)) * 100;
+  const y = (Math.floor(slot / cols) / (rows - 1)) * 100;
+  return `--cols:${cols};--rows:${rows};background-position:${x}% ${y}%`;
+}
+
+function tilePicture(car, onPick) {
+  const props = { className: 'pic', style: tileStyle(car.name) };
+  if (!onPick) return el('span', props);
+  return el('button', { ...props, 'aria-label': `Xem ${fullName(car)} trên tường`, onclick: onPick });
+}
+
+function candidateList(candidates, onPick) {
+  const pick = (chosen) => {
+    pictures.forEach((picture, i) => picture.setAttribute('aria-pressed', i === chosen));
+    onPick(candidates[chosen]);
+  };
+  const pictures = candidates.map((car, i) => tilePicture(car, onPick && (() => pick(i))));
+  if (onPick) pictures[0].setAttribute('aria-pressed', true);
+  const items = candidates.map((car, i) =>
+    el(
+      'li',
+      { style: `--p:${car.prob * 100}%` },
+      pictures[i],
+      el('span', { textContent: fullName(car) }),
+      el('span', { className: 'n', textContent: percent(car.prob) }),
+      el('i', { 'aria-hidden': 'true' }),
+    ),
+  );
+  return el('ol', { className: 'alts' }, ...items);
+}
+
+function brandFacts(brand) {
+  const facts = state.info.brands[brand];
+  const rows = Object.entries(state.info.rows)
+    .filter(([key]) => facts[key])
+    .map(([key, title]) => row(title, capitalize(facts[key])));
+  const compare = el('button', {
+    className: 'btn dark wide',
+    textContent: `So sánh ${brand} với hãng khác`,
+    onclick: () => compareWith(brand),
+  });
+  return details(`Về ${brand}`, false, el('dl', { className: 'facts' }, ...rows), compare);
+}
+
+function tileNote(car, isBest, sure) {
+  if (!isBest) return `Ứng viên khác, ${percent(car.prob)}`;
+  return sure
+    ? `Ô này trong kho ${state.info.classes} loại xe`
+    : `Giống nhất trong kho, mới ${percent(car.prob)}`;
+}
+
+function drawResult(index, fresh = false) {
+  const { vehicles } = result;
+  const { top, kind, color, confident: sure } = vehicles[index];
+  const best = top[0];
+  const hasModel3d = resultCar(best.name, kind, color, sure).exact;
+
+  const showOnWall = (car) => {
+    const isBest = car === best;
+    showCaption(fullName(car), tileNote(car, isBest, sure));
+    setPhase('done', resultCar(car.name, kind, color, sure && isBest));
+  };
+  const spec = [
+    row('Màu sơn', el('i', { className: 'chip', style: `--c:${color.hex}` }), color.name),
+    row('Kiểu dáng', state.info.bodies[kind]),
+  ];
+  if (sure && best.year) spec.push(row('Đời xe', best.year));
+
+  const record = el(
+    'div',
+    { className: 'panel rec' },
+    ...(sure ? headline(best) : unsureNote()),
+    el('dl', { className: 'spec' }, ...spec),
+    details(
+      sure ? 'So với xe khác' : 'Giống nhất',
+      !sure,
+      candidateList(top, hasModel3d ? null : showOnWall),
+    ),
+  );
+  if (sure && state.info.brands[best.brand]) record.append(brandFacts(best.brand));
+
+  drawBoxes(index, fresh);
+  $('photo-result').replaceChildren(...(vehicles.length > 1 ? [vehiclePicker(index)] : []), record);
+  showOnWall(best);
+  announce(sure ? `${fullName(best)}, độ tin cậy ${percent(best.prob)}` : 'Chưa chắc đây là xe gì');
+}
+
+function sampleButton(i) {
+  const url = `/api/sample/${i}`;
+  const onclick = async () => {
+    const blob = await (await fetch(url)).blob();
+    recognize(new File([blob], 'mau.jpg', { type: 'image/jpeg' }));
+  };
+  return el('button', { 'aria-label': `Dùng ảnh mẫu ${i + 1}`, onclick }, el('img', { src: url, alt: '' }));
+}
+
+export function showSamples(count) {
+  $('samples').hidden = !count;
+  $('samples').lastElementChild.append(...Array.from({ length: count }, (_, i) => sampleButton(i)));
+}
+
+export function setupPhoto() {
+  $('photo-file').onchange = ({ target }) => {
+    const [file] = target.files;
+    if (file) {
+      openTab('photo');
+      recognize(file);
+    }
+    target.value = '';
+  };
+  $('photo-reset').onclick = resetPhoto;
+  $('model').onchange = () => photo && recognize(photo);
+}

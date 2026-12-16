@@ -1,0 +1,36 @@
+﻿Tài nguyên của người khác dùng trong showroom 3D
+
+ẢNH TRÊN TƯỜNG (kho.webp)
+196 ô lấy từ bộ ảnh Stanford Cars trong data/raw, bộ này dành cho nghiên cứu, học tập. 6 ô VinFast là ảnh chụp xe 3D của dự án.
+Nếu đưa sản phẩm ra công khai hoặc kinh doanh thì nên thay bằng ảnh của bạn: tools/lam_kho_anh.py
+
+XE 3D
+Các mẫu dưới đây dùng giấy phép Creative Commons Attribution 4.0 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+Được dùng và sửa, kể cả thương mại, với điều kiện ghi tên tác giả. Giấy phép không bao gồm nhãn hiệu của các hãng xe.
+
+car.glb              "Car Concept", Eric Chadwick (Darmstadt Graphics Group GmbH)
+                     https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+                     Đã đổi màu sơn, vật liệu kính và biển số.
+
+Xe VinFast: mũi, đuôi, đèn và phù hiệu do dự án tự dựng lại để minh họa, không phải mẫu chính thức của VinFast.
+Thân xe lấy từ các mẫu sau rồi sửa tỉ lệ, nén và thay vật liệu:
+
+cars/vf7.bin         thân từ "Toyota CHR", Metos
+                     https://sketchfab.com/3d-models/none-312877a5f15e48839c8e7d1476f64850
+
+cars/vf6.bin         thân từ "Toyota CHR", Metos
+                     https://sketchfab.com/3d-models/none-312877a5f15e48839c8e7d1476f64850
+
+cars/vf5.bin         thân từ "Toyota CHR", Metos
+                     https://sketchfab.com/3d-models/none-312877a5f15e48839c8e7d1476f64850
+
+cars/vf8.bin         thân từ "Mazda CX-5", tnnv
+                     https://sketchfab.com/3d-models/none-0ca0354c7b2a41bbb84c835ff046e8e5
+
+cars/vf9.bin         thân từ "2015 Audi Q7", razor24
+                     https://sketchfab.com/3d-models/none-65917c52e0b24f1289126128600ed7aa
+
+cars/vf3.bin         thân từ "Ford Bronco", Casacade Models
+                     https://sketchfab.com/3d-models/none-09ebc68dcb634807a9dace7404ce5e66
+
+vendor/              three.js r187, giấy phép MIT (xem vendor/LICENSE-three.txt)

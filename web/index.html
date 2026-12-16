@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarVision – nhận diện xe từ ảnh và video</title>
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="importmap">{"imports": {"three": "/scene/vendor/three.module.js"}}</script>
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="shade" id="shade"></div>
+  <div class="wrap">
+    <header>
+      <div class="plate logo"><span class="m">CARVISION</span></div>
+      <div class="tabs" role="tablist" aria-label="Chức năng">
+        <button role="tab" id="t-photo" aria-controls="p-photo" aria-selected="true">Ảnh</button>
+        <button role="tab" id="t-video" aria-controls="p-video" aria-selected="false" tabindex="-1">Video</button>
+        <button role="tab" id="t-compare" aria-controls="p-compare" aria-selected="false" tabindex="-1">So sánh</button>
+      </div>
+      <label class="pick" id="pick"><span>Model</span><select id="model"></select></label>
+    </header>
+
+    <main>
+      <p class="sr" aria-live="polite" id="live"></p>
+
+      <section role="tabpanel" id="p-photo" aria-labelledby="t-photo">
+        <div class="err" id="photo-err" role="alert" hidden></div>
+        <div class="hero" id="photo-drop">
+          <div class="pitch">
+            <h1>Xe này là xe gì?</h1>
+            <p>Đưa một tấm ảnh, máy dò trong kho <span id="n-class">202</span> loại xe rồi cho biết hãng, dòng xe, đời xe và màu sơn.</p>
+            <div class="bay">
+              <button class="btn big" data-open="photo-file"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3.5M6 7l4-4 4 4M3 13v2.5A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>Chọn ảnh xe</button>
+              <p class="mouse">Hoặc kéo ảnh thả vào đây, dán bằng Ctrl+V</p>
+            </div>
+            <div class="samples" id="samples" hidden><span>Chưa có ảnh? Thử một tấm có sẵn</span><div></div></div>
+          </div>
+          <div class="car" data-car><p class="hint" aria-hidden="true">Kéo để xoay xe</p><div class="kit" id="kit" role="group" aria-label="Xe 3D"></div></div>
+        </div>
+        <div class="two" id="photo-view" hidden>
+          <div class="stick">
+            <div class="car" data-car><p class="hint low" aria-hidden="true">Kéo để xoay xe</p></div>
+            <div class="panel" id="photo-stage">
+              <div class="photo"><div class="frame" id="frame"><img id="photo-img" alt="Ảnh đang nhận diện"></div></div>
+              <div class="bar">
+                <div class="lane" id="photo-lane" aria-hidden="true" hidden></div>
+                <p id="photo-info"></p>
+                <div class="acts"><button class="btn dark" id="photo-reset">Bỏ ảnh</button><button class="btn" data-open="photo-file">Ảnh khác</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="match"><div class="car tile" data-car></div><div class="cap" id="cap"></div></div>
+          <div id="photo-result"></div>
+        </div>
+        <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" class="sr" tabindex="-1" aria-label="Chọn ảnh xe">
+      </section>
+
+      <section role="tabpanel" id="p-video" aria-labelledby="t-video" hidden>
+        <div class="err" id="video-err" role="alert" hidden></div>
+        <div class="hero" id="video-idle">
+          <div class="pitch">
+            <h1>Tìm xe trong video</h1>
+            <p>Mỗi xe được theo dõi qua nhiều khung hình rồi mới kết luận. Video 1 phút mất khoảng vài phút xử lý trên máy không có card đồ họa rời.</p>
+            <div class="bay">
+              <button class="btn big" data-open="video-file"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3.5M6 7l4-4 4 4M3 13v2.5A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>Chọn video</button>
+              <p><span class="mouse">Hoặc kéo video thả vào đây. </span>MP4, AVI, MOV, MKV, tối đa 300 MB</p>
+            </div>
+          </div>
+          <div class="car" data-car></div>
+        </div>
+        <div class="hero" id="video-busy" hidden>
+          <div class="pitch load busy">
+            <div class="pct" id="video-pct">0%</div>
+            <div class="lane" aria-hidden="true"></div>
+            <p id="video-step">Đang gửi video</p>
+          </div>
+          <div class="car" data-car></div>
+        </div>
+        <div class="two" id="video-done" hidden>
+          <div class="panel">
+            <video id="video-el" controls playsinline></video>
+            <div class="bar"><p id="video-info"></p><button class="btn" data-open="video-file">Video khác</button></div>
+          </div>
+          <div class="stick"><div id="video-result"></div><div class="car" data-car></div></div>
+        </div>
+        <input type="file" id="video-file" accept=".mp4,.avi,.mov,.mkv,video/*" class="sr" tabindex="-1" aria-label="Chọn video">
+      </section>
+
+      <section role="tabpanel" id="p-compare" aria-labelledby="t-compare" hidden>
+        <h1 class="sr">So sánh hãng</h1>
+        <div class="vs">
+          <div class="side"><div id="cmp-plate-a"></div><label>Hãng thứ nhất<select id="cmp-a"></select></label></div>
+          <div class="car" data-car></div>
+          <div class="side"><div id="cmp-plate-b"></div><label>Hãng thứ hai<select id="cmp-b"></select></label></div>
+        </div>
+        <div class="panel card"><table class="tbl" id="cmp-table"></table></div>
+        <p class="muted foot"><span id="cmp-count"></span> Giá và nhận xét là thông tin tham khảo chung cho cả hãng, không phải báo giá.</p>
+      </section>
+    </main>
+    <p class="credit">Xe 3D chỉ để minh họa. <a href="/scene/NGUON.txt" target="_blank">Tác giả các mẫu xe</a></p>
+  </div>
+</body>
+</html>
