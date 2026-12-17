@@ -93,22 +93,22 @@ async def info(request):
 
 async def sample(request):
     i = request.path_params["i"]
-    return FileResponse(samples[i]) if i < len(samples) else error("Không có ảnh mẫu này.", 404)
+    return FileResponse(samples[i]) if i < len(samples) else error("No such sample photo.", 404)
 
 
 async def recognize(request):
     async with request.form(max_files=1) as form:
         file = form.get("file")
         if not hasattr(file, "read"):
-            return error("Chưa có ảnh.")
+            return error("No photo was sent.")
         if file.size > MAX_IMAGE_BYTES:
-            return error("Ảnh lớn hơn 25 MB. Chọn ảnh nhỏ hơn.", 413)
+            return error("The photo is larger than 25 MB. Choose a smaller one.", 413)
         data = await file.read()
     try:
         img = Image.open(io.BytesIO(data))
         img.load()
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        return error("Không đọc được ảnh này. Dùng file JPG, PNG hoặc WebP.")
+        return error("Could not read this photo. Use a JPG, PNG or WebP file.")
 
     started = time.perf_counter()
     result = await run_in_threadpool(recognizer.image, img)
@@ -132,7 +132,7 @@ def run_job(job_id, path):
         job.update(state="done", progress=1.0, cars=cars)
     except Exception as e:
         print(f"[video {job_id}] {type(e).__name__}: {e}", file=sys.stderr)
-        job.update(state="error", error="Không xử lý được video này. Thử file MP4 khác.")
+        job.update(state="error", error="Could not process this video. Try another MP4 file.")
     finally:
         path.unlink(missing_ok=True)
 
@@ -148,14 +148,14 @@ async def start_video(request):
     async with request.form(max_files=1) as form:
         file = form.get("file")
         if not hasattr(file, "read"):
-            return error("Chưa có video.")
+            return error("No video was sent.")
         extension = Path(file.filename or "").suffix.lower()
         if extension not in VIDEO_TYPES:
-            return error("Chỉ nhận video MP4, AVI, MOV hoặc MKV.")
+            return error("Only MP4, AVI, MOV or MKV videos are accepted.")
         if file.size > MAX_VIDEO_BYTES:
-            return error("Video lớn hơn 300 MB. Cắt ngắn rồi thử lại.", 413)
+            return error("The video is larger than 300 MB. Trim it and try again.", 413)
         if any(job["state"] == "running" for job in jobs.values()):
-            return error("Đang xử lý một video khác. Đợi xong rồi gửi tiếp.", 409)
+            return error("Another video is being processed. Wait for it to finish.", 409)
         job_id = uuid.uuid4().hex
         jobs[job_id] = {"state": "running", "progress": 0.0}
         path = JOBS_DIR / job_id / f"video{extension}"
@@ -169,24 +169,24 @@ async def start_video(request):
 
 async def video_status(request):
     job = jobs.get(request.path_params["job_id"])
-    return JSONResponse(job) if job else error("Không tìm thấy video này.", 404)
+    return JSONResponse(job) if job else error("Video not found.", 404)
 
 
 async def video_result(request):
     job_id = request.path_params["job_id"]
     path = JOBS_DIR / job_id / "result.mp4"
     if job_id not in jobs or not path.exists():
-        return error("Không tìm thấy video này.", 404)
+        return error("Video not found.", 404)
     return FileResponse(path, media_type="video/mp4")
 
 
 @asynccontextmanager
 async def lifespan(app):
     global recognizer, samples
-    print("Đang load model...")
+    print("Loading models...")
     recognizer = Recognizer()
     samples = pick_samples()
-    print(f"\n  CarVision đã sẵn sàng: http://localhost:{PORT}\n  Nhấn Ctrl+C để tắt.\n")
+    print(f"\n  CarVision is ready: http://localhost:{PORT}\n  Press Ctrl+C to stop.\n")
     yield
 
 

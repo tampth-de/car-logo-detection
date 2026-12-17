@@ -6,19 +6,19 @@ import numpy as np
 from src.inference.models import VEHICLE_CLASSES, load_yolo
 
 COLORS = {
-    "Trắng": "#DDE0E1",
-    "Bạc": "#9DA4AA",
-    "Xám": "#565C63",
-    "Đen": "#101215",
-    "Đỏ": "#B30B12",
-    "Cam": "#DB5209",
-    "Vàng": "#EDB200",
-    "Xanh lá": "#1F6B3C",
-    "Xanh dương": "#123F9E",
-    "Xanh ngọc": "#1B8C8E",
-    "Nâu": "#5A3A24",
-    "Vàng cát": "#A89470",
-    "Tím": "#4E2A78",
+    "White": "#DDE0E1",
+    "Silver": "#9DA4AA",
+    "Grey": "#565C63",
+    "Black": "#101215",
+    "Red": "#B30B12",
+    "Orange": "#DB5209",
+    "Yellow": "#EDB200",
+    "Green": "#1F6B3C",
+    "Blue": "#123F9E",
+    "Teal": "#1B8C8E",
+    "Brown": "#5A3A24",
+    "Beige": "#A89470",
+    "Purple": "#4E2A78",
 }
 SEGMENT_SIZE = 320
 MAX_PIXELS = 6000
@@ -37,8 +37,8 @@ class CarColor:
         mask = self._car_mask(img)
         pixels = np.asarray(img)[mask & body_band(mask)]
         name = color_name(main_color(pixels))
-        if name in ("Đen", "Xám") and is_dark_green(pixels):
-            name = "Xanh lá"
+        if name in ("Black", "Grey") and is_dark_green(pixels):
+            name = "Green"
         return {"name": name, "hex": COLORS[name]}
 
     def _car_mask(self, img):
@@ -103,23 +103,23 @@ def color_name(lab):
     light, a, b = lab
     chroma, hue = np.hypot(a, b), np.degrees(np.arctan2(b, a)) % 360
     if chroma < 9 or (chroma < 14 and (light > 72 or light < 20)):
-        return "Trắng" if light > 74 else "Bạc" if light > 50 else "Xám" if light > 27 else "Đen"
+        return "White" if light > 74 else "Silver" if light > 50 else "Grey" if light > 27 else "Black"
     if light < 11:
-        return "Đen"
+        return "Black"
     if 200 <= hue < 300 and chroma < 18 and light > 55:
-        return "Bạc"
+        return "Silver"
     if 225 <= hue < 300 or (300 <= hue < 315 and chroma > 45):
-        return "Xanh dương"
+        return "Blue"
     if 185 <= hue < 225:
-        return "Xanh ngọc"
+        return "Teal"
     if 110 <= hue < 185:
-        return "Xanh lá"
+        return "Green"
     if 300 <= hue < 335:
-        return "Tím"
+        return "Purple"
     if hue >= 335 or hue < 34:
-        return "Đỏ"
+        return "Red"
     if hue < 66 and chroma > 42:
-        return "Cam" if hue > 42 else "Đỏ"
+        return "Orange" if hue > 42 else "Red"
     if hue < 66 or chroma < 32:
-        return "Vàng cát" if light > 45 else "Nâu"
-    return "Vàng"
+        return "Beige" if light > 45 else "Brown"
+    return "Yellow"

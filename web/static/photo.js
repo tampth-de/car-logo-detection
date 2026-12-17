@@ -5,6 +5,7 @@ import { resultCar, state } from './state.js';
 import { openTab } from './tabs.js';
 
 const GALLERY_COUNT = 3;
+const carCount = (n) => `${n} car${n === 1 ? '' : 's'}`;
 
 let result = null;
 let latestRun = 0;
@@ -35,7 +36,7 @@ function showMatch(car, certain) {
   $('cap').replaceChildren(`${fullName(car)} `, el('b', { textContent: percent(car.prob) }));
   if (car.brand === 'VinFast') return;
   const src = `/scene/photos/${state.wall.names.indexOf(car.name)}.webp`;
-  const alt = `Ảnh khác của ${fullName(car)}`;
+  const alt = `Another photo of the ${fullName(car)}`;
   $('more').append(...Array.from({ length: GALLERY_COUNT }, () => el('img', { src, alt })));
 }
 
@@ -45,7 +46,7 @@ function clearBoxes() {
 
 export async function recognize(file) {
   if (!file.type.startsWith('image/')) {
-    showError('photo-err', 'File này không phải ảnh. Dùng JPG, PNG hoặc WebP.');
+    showError('photo-err', 'This file is not an image. Use JPG, PNG or WebP.');
     updateShowroom();
     return;
   }
@@ -59,8 +60,8 @@ export async function recognize(file) {
     setBusy(false);
     drawResult(0, true);
     flashLights();
-    const found = data.found ? `${data.vehicles.length} xe` : 'Không tách được xe, đã xét cả ảnh';
-    $('photo-info').textContent = `${found}, ${data.seconds.toLocaleString('vi')} giây`;
+    const found = data.found ? carCount(data.vehicles.length) : 'No car found, used the whole photo';
+    $('photo-info').textContent = `${found}, ${data.seconds.toLocaleString('en')} s`;
   } catch (e) {
     if (run !== latestRun) return;
     showError('photo-err', e.message);
@@ -76,18 +77,18 @@ function showWaiting(file) {
   clearBoxes();
   $('photo-drop').hidden = true;
   $('photo-view').hidden = false;
-  $('photo-info').textContent = 'Đang nhận diện';
+  $('photo-info').textContent = 'Recognising';
   $('photo-result').replaceChildren(
     el(
       'div',
       { className: 'panel wait busy' },
-      el('p', { textContent: 'Đang xem xe' }),
+      el('p', { textContent: 'Looking at the car' }),
       el('div', { className: 'lane' }),
     ),
   );
   clearMatch();
   setBusy(true);
-  announce('Đang nhận diện');
+  announce('Recognising');
   scrollTo(0, 0);
   setPhase('busy');
 }
@@ -144,7 +145,7 @@ function headline(best) {
         el('p', { textContent: best.brand }),
         el('h2', { className: best.model.length > 11 ? 'long' : '', textContent: best.model }),
       ),
-      el('div', { className: 'score' }, el('b', { textContent: percent(best.prob) }), 'độ tin cậy'),
+      el('div', { className: 'score' }, el('b', { textContent: percent(best.prob) }), 'confidence'),
     ),
     el('div', { className: 'track', style: `--p:${best.prob * 100}%` }, el('div', { className: 'lane' })),
   ];
@@ -155,8 +156,8 @@ function unsureNote() {
     el(
       'div',
       { className: 'note' },
-      el('b', { textContent: 'Chưa chắc đây là xe gì' }),
-      'Có thể xe này không nằm trong các loại xe máy đã học, hoặc ảnh bị khuất. Thử ảnh rõ hơn, chụp chếch phía trước.',
+      el('b', { textContent: 'Not sure what this car is' }),
+      'It may not be one of the cars CarVision knows, or the photo may be unclear. Try a sharper photo taken from the front at an angle.',
     ),
   ];
 }
@@ -172,7 +173,7 @@ function tileStyle(name) {
 function tilePicture(car, onPick) {
   const props = { className: 'pic', style: tileStyle(car.name) };
   if (!onPick) return el('span', props);
-  return el('button', { ...props, 'aria-label': `Xem ${fullName(car)} trên tường`, onclick: onPick });
+  return el('button', { ...props, 'aria-label': `Show the ${fullName(car)} on the wall`, onclick: onPick });
 }
 
 function candidateList(candidates, onPick) {
@@ -202,10 +203,10 @@ function brandFacts(brand) {
     .map(([key, title]) => row(title, capitalize(facts[key])));
   const compare = el('button', {
     className: 'btn dark wide',
-    textContent: `So sánh ${brand} với hãng khác`,
+    textContent: `Compare ${brand} with another brand`,
     onclick: () => compareWith(brand),
   });
-  return details(`Về ${brand}`, false, el('dl', { className: 'facts' }, ...rows), compare);
+  return details(`About ${brand}`, false, el('dl', { className: 'facts' }, ...rows), compare);
 }
 
 function drawResult(index, fresh = false) {
@@ -220,10 +221,10 @@ function drawResult(index, fresh = false) {
     setPhase('done', resultCar(car.name, kind, color, sure && isBest));
   };
   const spec = [
-    row('Màu sơn', el('i', { className: 'chip', style: `--c:${color.hex}` }), color.name),
-    row('Kiểu dáng', state.info.bodies[kind]),
+    row('Colour', el('i', { className: 'chip', style: `--c:${color.hex}` }), color.name),
+    row('Body', state.info.bodies[kind]),
   ];
-  if (sure && best.year) spec.push(row('Đời xe', best.year));
+  if (sure && best.year) spec.push(row('Year', best.year));
 
   const record = el(
     'div',
@@ -231,7 +232,7 @@ function drawResult(index, fresh = false) {
     ...(sure ? headline(best) : unsureNote()),
     el('dl', { className: 'spec' }, ...spec),
     details(
-      sure ? 'So với xe khác' : 'Giống nhất',
+      sure ? 'Other matches' : 'Closest matches',
       !sure,
       candidateList(top, hasModel3d ? null : showOnWall),
     ),
@@ -241,7 +242,7 @@ function drawResult(index, fresh = false) {
   drawBoxes(index, fresh);
   $('photo-result').replaceChildren(...(vehicles.length > 1 ? [vehiclePicker(index)] : []), record);
   showOnWall(best);
-  announce(sure ? `${fullName(best)}, độ tin cậy ${percent(best.prob)}` : 'Chưa chắc đây là xe gì');
+  announce(sure ? `${fullName(best)}, ${percent(best.prob)} confidence` : 'Not sure what this car is');
 }
 
 function sampleButton(i) {
@@ -250,7 +251,11 @@ function sampleButton(i) {
     const blob = await (await fetch(url)).blob();
     recognize(new File([blob], 'mau.jpg', { type: 'image/jpeg' }));
   };
-  return el('button', { 'aria-label': `Dùng ảnh mẫu ${i + 1}`, onclick }, el('img', { src: url, alt: '' }));
+  return el(
+    'button',
+    { 'aria-label': `Use sample photo ${i + 1}`, onclick },
+    el('img', { src: url, alt: '' }),
+  );
 }
 
 export function showSamples(count) {

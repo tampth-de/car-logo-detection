@@ -1,5 +1,5 @@
-const OFFLINE = 'Mất kết nối tới máy chủ. Kiểm tra cửa sổ run_web.bat còn mở không.';
-const SERVER_ERROR = 'Máy chủ gặp lỗi. Thử lại sau ít giây.';
+const OFFLINE = 'Lost connection to the server. Check that the run_web.bat window is still open.';
+const SERVER_ERROR = 'The server ran into a problem. Try again in a few seconds.';
 
 export const $ = (id) => document.getElementById(id);
 

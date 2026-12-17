@@ -4,36 +4,36 @@ from pathlib import Path
 
 CAR_INFO = json.loads(Path(__file__).with_name("car_info.json").read_text(encoding="utf-8"))
 INFO_ROWS = {
-    "origin": "Xuất xứ",
-    "price": "Giá tham khảo",
-    "models": "Dòng xe",
-    "pros": "Ưu điểm",
-    "cons": "Nhược điểm",
-    "note": "Ghi chú",
+    "origin": "Origin",
+    "price": "Price guide",
+    "models": "Models",
+    "pros": "Strengths",
+    "cons": "Weaknesses",
+    "note": "Notes",
 }
 
 KINDS = {
-    "suv": "SUV gầm cao",
-    "suv_lon": "SUV cỡ lớn",
-    "dia_hinh": "Xe địa hình",
+    "suv": "SUV",
+    "suv_lon": "Large SUV",
+    "dia_hinh": "Off-roader",
     "sedan": "Sedan",
     "hatchback": "Hatchback",
     "wagon": "Wagon",
     "coupe": "Coupe",
-    "co_bap": "Xe cơ bắp",
-    "mui_tran": "Mui trần",
-    "ban_tai": "Bán tải",
-    "van": "Xe van",
-    "sieu_xe": "Siêu xe",
+    "co_bap": "Muscle car",
+    "mui_tran": "Convertible",
+    "ban_tai": "Pickup",
+    "van": "Van",
+    "sieu_xe": "Supercar",
 }
 BODIES = {
     **KINDS,
-    "vf3": "Xe mini gầm cao",
-    "vf5": "SUV cỡ nhỏ",
-    "vf6": "SUV cỡ nhỏ",
-    "vf7": "SUV cỡ trung",
-    "vf8": "SUV cỡ trung",
-    "vf9": "SUV cỡ lớn",
+    "vf3": "Mini SUV",
+    "vf5": "Small SUV",
+    "vf6": "Small SUV",
+    "vf7": "Mid-size SUV",
+    "vf8": "Mid-size SUV",
+    "vf9": "Large SUV",
 }
 VINFAST_BODY = {
     "vf3": "dia_hinh",
@@ -44,8 +44,8 @@ VINFAST_BODY = {
     "vf9": "suv_lon",
 }
 
-GARAGE = {"sieu_xe": "Xe mẫu", **{kind: f"VinFast VF {kind[2:]}" for kind in VINFAST_BODY}}
-PAINTS = {"Đỏ": "#B8080F", "Trắng": "#DDE0E1", "Xanh": "#123F9E", "Vàng": "#EDB200", "Đen": "#101215"}
+GARAGE = {"sieu_xe": "Concept car", **{kind: f"VinFast VF {kind[2:]}" for kind in VINFAST_BODY}}
+PAINTS = {"Red": "#B8080F", "White": "#DDE0E1", "Blue": "#123F9E", "Yellow": "#EDB200", "Black": "#101215"}
 
 KIND_RULES = [
     ("dia_hinh", ["jeep wrangler", "hummer", "am general"]),

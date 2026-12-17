@@ -190,7 +190,7 @@ def summarize(tracks):
 def process_video(video_path, output_path, detector, classifier, labels, frame_skip=2, on_progress=None):
     capture = cv2.VideoCapture(str(video_path))
     if not capture.isOpened():
-        raise OSError(f"Không mở được video: {video_path}")
+        raise OSError(f"Could not open video: {video_path}")
     fps = capture.get(cv2.CAP_PROP_FPS) or 25
     size = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)), int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
     total = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))

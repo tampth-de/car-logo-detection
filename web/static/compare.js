@@ -21,7 +21,7 @@ function drawComparison() {
   $('cmp-plate-a').replaceChildren(plate(a));
   $('cmp-plate-b').replaceChildren(plate(b));
   $('cmp-count').textContent =
-    `Trên tường đang sáng ${count(a)} loại xe ${a} và ${count(b)} loại xe ${b} mà máy đã học.`;
+    `The wall lights up the ${count(a)} ${a} and ${count(b)} ${b} cars CarVision knows.`;
 
   const rows = Object.entries(info.rows)
     .filter(([key]) => factsA[key] || factsB[key])
@@ -30,8 +30,8 @@ function drawComparison() {
         'tr',
         {},
         el('th', { scope: 'row', textContent: title }),
-        el('td', { textContent: capitalize(factsA[key]) || 'Chưa có' }),
-        el('td', { textContent: capitalize(factsB[key]) || 'Chưa có' }),
+        el('td', { textContent: capitalize(factsA[key]) || 'No data' }),
+        el('td', { textContent: capitalize(factsB[key]) || 'No data' }),
       ),
     );
   $('cmp-table').replaceChildren(el('tbody', {}, ...rows));

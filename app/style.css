@@ -463,11 +463,11 @@ header[data-testid='stHeader'] {
   font-size: 0;
 }
 [data-testid='stFileUploaderDropzone'] > span > button p::after {
-  content: 'Chọn ảnh xe';
+  content: 'Choose a photo';
   font-size: 1.08rem;
 }
 .st-key-up_video [data-testid='stFileUploaderDropzone'] > span > button p::after {
-  content: 'Chọn video';
+  content: 'Choose a video';
 }
 .stTabs [role='tab'] p {
   font-weight: 600;

@@ -2,15 +2,13 @@
 
 Give CarVision a photo or a video of a car and it tells you what it is: make, model, year, paint colour and body style. Everything runs on your own computer, needs no dedicated graphics card and never uploads your photos anywhere.
 
-![Home screen](docs/trang-chu.jpg)
+![Home screen](docs/home.jpg)
 
 It recognises **202 kinds of car**: the 196 classes of the Stanford Cars dataset plus 6 VinFast models (VF 3, VF 5, VF 6, VF 7, VF 8, VF 9).
 
 | Recognition result | Comparing two brands |
 | --- | --- |
-| ![Result](docs/ket-qua.jpg) | ![Compare](docs/so-sanh.jpg) |
-
-The app itself is in Vietnamese.
+| ![Result](docs/result.jpg) | ![Compare](docs/compare.jpg) |
 
 ## Features
 
@@ -80,6 +78,6 @@ To download the Stanford Cars images (about 1 GB), for sample photos on the home
 - Training images and the car photos shown in the app: [Stanford Cars](https://huggingface.co/datasets/tanganke/stanford_cars), for research and educational use.
 - [YOLO11](https://github.com/ultralytics/ultralytics) by Ultralytics, AGPL-3.0 licence.
 - [three.js](https://threejs.org), MIT licence.
-- The 3D car models are licensed CC BY 4.0; each author is listed in [NGUON.txt](app/static/scene/NGUON.txt).
+- The 3D car models are licensed CC BY 4.0; each author is listed in [CREDITS.txt](app/static/scene/CREDITS.txt).
 
 The VinFast 3D cars were built by this project for illustration and are not official models. Car names and logos belong to their respective owners.

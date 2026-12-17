@@ -17,7 +17,7 @@ MIN_CONFIDENCE = 0.40
 def load_weights(name):
     path = MODELS_DIR / name
     if not path.exists():
-        raise FileNotFoundError(f"Thiếu file models/{name}. Xem cách tải trong README.md, mục Cài đặt.")
+        raise FileNotFoundError(f"Missing models/{name}. See the Installation section of README.md.")
     return torch.load(path, map_location="cpu")
 
 

@@ -74,12 +74,12 @@ def scene_controls():
         kind = st.selectbox(
             "Xe 3D", list(GARAGE), format_func=GARAGE.get, label_visibility="collapsed", width=148
         )
-        color = st.pills("Màu sơn xe 3D", list(PAINTS), default="Đỏ", label_visibility="collapsed") or "Đỏ"
-        st.toggle("Chuyển động", value=True, key="moving")
+        color = st.pills("3D car paint", list(PAINTS), default="Red", label_visibility="collapsed") or "Red"
+        st.toggle("Motion", value=True, key="moving")
     scene("photo", kind, PAINTS[color])
 
 
-@st.cache_resource(show_spinner="Đang load model, lần đầu mất vài giây…")
+@st.cache_resource(show_spinner="Loading models, the first time takes a few seconds…")
 def get_recognizer():
     return Recognizer()
 
@@ -113,7 +113,7 @@ def show_headline(best):
     show(
         f'<div class="name"><div><div class="b">{esc(best["brand"])}</div>'
         f'<div class="m{size}">{esc(best["model"])}</div></div>'
-        f'<div class="score"><b>{percent(best["prob"])}</b>độ tin cậy</div></div>'
+        f'<div class="score"><b>{percent(best["prob"])}</b>confidence</div></div>'
         f'<div class="meter" style="--p:{best["prob"]:.1%}"><div class="track"><div class="lane"></div></div></div>'
     )
 
@@ -125,20 +125,20 @@ def show_vehicle(vehicle):
             show_headline(best)
         else:
             show(
-                '<div class="note"><b>Chưa chắc đây là xe gì</b>Có thể xe này không nằm trong các loại xe máy đã học, '
-                "hoặc ảnh bị khuất. Thử ảnh rõ hơn, chụp chếch phía trước.</div>"
+                '<div class="note"><b>Not sure what this car is</b>It may not be one of the cars CarVision knows, '
+                "or the photo may be unclear. Try a sharper photo taken from the front at an angle.</div>"
             )
         color = vehicle["color"]
         rows = [
-            ("Màu sơn", f'<i class="chip" style="--c:{color["hex"]}"></i>{color["name"]}'),
-            ("Kiểu dáng", BODIES[vehicle["kind"]]),
+            ("Colour", f'<i class="chip" style="--c:{color["hex"]}"></i>{color["name"]}'),
+            ("Body", BODIES[vehicle["kind"]]),
         ]
         if sure and best["year"]:
-            rows.append(("Đời xe", best["year"]))
+            rows.append(("Year", best["year"]))
         cells = "".join(f'<div><span class="k">{k}</span><span class="v">{v}</span></div>' for k, v in rows)
         show(f'<div class="spec">{cells}</div>')
 
-        with st.expander("Các khả năng khác" if sure else "Giống nhất", expanded=not sure):
+        with st.expander("Other matches" if sure else "Closest matches", expanded=not sure):
             bars = "".join(
                 f'<div style="--p:{car["prob"]:.1%}"><span>{esc(full_name(car))}</span>'
                 f'<span class="n">{percent(car["prob"])}</span><i></i></div>'
@@ -148,7 +148,7 @@ def show_vehicle(vehicle):
 
         info = CAR_INFO.get(best["brand"])
         if sure and info:
-            with st.expander(f"Về {best['brand']}"):
+            with st.expander(f"About {best['brand']}"):
                 facts = "".join(
                     f'<div><span class="k">{title}</span><span class="v">{esc(capitalize(info[key]))}</span></div>'
                     for key, title in INFO_ROWS.items()
@@ -181,7 +181,7 @@ def show_gallery(car):
     if car["brand"] == VINFAST:
         return
     src = f"/app/static/scene/photos/{WALL_NAMES.index(car['name'])}.webp"
-    image = f'<img src="{src}" alt="Ảnh khác của {esc(full_name(car))}">'
+    image = f'<img src="{src}" alt="Another photo of the {esc(full_name(car))}">'
     show(f'<div class="more">{image * GALLERY_COUNT}</div>')
 
 
@@ -190,22 +190,24 @@ def photo_tab():
     with left:
         intro = st.container()
         source = st.segmented_control(
-            "Nguồn ảnh",
-            ["Tải ảnh lên", "Chụp bằng camera"],
-            default="Tải ảnh lên",
+            "Photo source",
+            ["Upload", "Camera"],
+            default="Upload",
             label_visibility="collapsed",
         )
-        if source == "Chụp bằng camera":
-            file = st.camera_input("Chụp xe", label_visibility="collapsed")
+        if source == "Camera":
+            file = st.camera_input("Take a photo", label_visibility="collapsed")
         else:
-            file = st.file_uploader("Ảnh xe", type=IMAGE_TYPES, label_visibility="collapsed", key="up_photo")
+            file = st.file_uploader(
+                "Car photo", type=IMAGE_TYPES, label_visibility="collapsed", key="up_photo"
+            )
         bay, stage = st.container(), st.container()
 
     if not file:
         with intro:
             pitch(
-                "Xe này là xe gì?",
-                "Đưa một tấm ảnh, máy dò trong kho 202 loại xe rồi cho biết hãng, dòng xe, đời xe và màu sơn.",
+                "What car is this?",
+                "Drop in a photo and CarVision searches its 202 known cars to tell you the make, model, year and paint colour.",
             )
         with right:
             car_bay()
@@ -214,19 +216,19 @@ def photo_tab():
 
     data = file.getvalue()
     try:
-        with left, st.spinner("Đang nhận diện…"):
+        with left, st.spinner("Recognising…"):
             result = recognize(data)
     except (UnidentifiedImageError, OSError):
-        stage.error("Không đọc được ảnh này. Dùng file JPG, PNG hoặc WebP.")
+        stage.error("Could not read this photo. Use a JPG, PNG or WebP file.")
         return
 
     chosen, count = 0, len(result["vehicles"])
     with right:
         if count > 1:
             picked = st.segmented_control(
-                "Chọn xe",
+                "Choose a car",
                 range(count),
-                format_func=lambda i: f"Xe {i + 1}",
+                format_func=lambda i: f"Car {i + 1}",
                 default=0,
                 key=f"car_{file.file_id}",
             )
@@ -234,7 +236,7 @@ def photo_tab():
         show_vehicle(result["vehicles"][chosen])
     show_photo_result(data, result, chosen, bay, stage)
     if not result["found"]:
-        stage.caption("Không tách được xe khỏi nền nên đã xét cả ảnh.")
+        stage.caption("No car could be separated from the background, so the whole photo was used.")
 
 
 def analyze_video(clip, frame_skip):
@@ -242,7 +244,7 @@ def analyze_video(clip, frame_skip):
     folder = Path(tempfile.mkdtemp(prefix="carvision_"))
     path, output = folder / f"video{Path(clip.name).suffix.lower()}", folder / "result.mp4"
     path.write_bytes(clip.getvalue())
-    message = "Đang tìm và nhận diện xe"
+    message = "Finding and recognising cars"
     bar = st.progress(0.0, message)
     try:
         cars = get_recognizer().video(
@@ -254,7 +256,7 @@ def analyze_video(clip, frame_skip):
         st.session_state["video"] = {"id": clip.file_id, "cars": cars, "mp4": output.read_bytes()}
     except Exception as e:
         print(f"[video] {type(e).__name__}: {e}", file=sys.stderr)
-        st.error("Không xử lý được video này. Thử file MP4 khác.")
+        st.error("Could not process this video. Try another MP4 file.")
     finally:
         bar.empty()
         shutil.rmtree(folder, ignore_errors=True)
@@ -264,35 +266,35 @@ def show_cars(cars):
     with st.container(key="cars"):
         if not cars:
             show(
-                '<div class="h2">Chưa nhận ra xe nào</div><div class="muted">Xe có thể quá nhỏ, quá nhanh, '
-                "hoặc không nằm trong các loại đã học. Video quay gần và rõ xe sẽ cho kết quả tốt hơn.</div>"
+                '<div class="h2">No cars recognised</div><div class="muted">The cars may be too small, too fast, '
+                "or not among the cars CarVision knows. Close, clear footage gives better results.</div>"
             )
             return
-        show(f'<div class="h2">Nhận ra {len(cars)} xe</div>')
+        show(f'<div class="h2">Found {len(cars)} car{"" if len(cars) == 1 else "s"}</div>')
         for car in cars:
             photo, text = st.columns([1, 2], vertical_alignment="center")
             photo.image(car["crop"], width="stretch")
             text.markdown(
                 f"**{full_name(car)}**  \n"
-                f"Lúc {car['time']}, {car['color']['name'].lower()}, độ tin cậy {percent(car['confidence'])}"
+                f"At {car['time']}, {car['color']['name'].lower()}, {percent(car['confidence'])} confidence"
             )
         table = pd.DataFrame(
             [
                 {
-                    "Thời điểm": car["time"],
-                    "Hãng": car["brand"],
-                    "Dòng xe": car["model"],
-                    "Đời": car["year"],
-                    "Màu": car["color"]["name"],
-                    "Độ tin cậy": round(car["confidence"], 3),
+                    "Time": car["time"],
+                    "Make": car["brand"],
+                    "Model": car["model"],
+                    "Year": car["year"],
+                    "Colour": car["color"]["name"],
+                    "Confidence": round(car["confidence"], 3),
                 }
                 for car in cars
             ]
         )
         st.download_button(
-            "Tải danh sách (CSV)",
+            "Download list (CSV)",
             table.to_csv(index=False).encode("utf-8-sig"),
-            "xe_trong_video.csv",
+            "cars_in_video.csv",
             "text/csv",
             width="stretch",
         )
@@ -305,13 +307,13 @@ def video_tab():
         clip = st.file_uploader("Video xe", type=VIDEO_TYPES, label_visibility="collapsed", key="up_video")
         if clip:
             frame_skip = st.slider(
-                "Cứ mấy khung hình thì xét một lần",
+                "Check every Nth frame",
                 1,
                 6,
                 2,
-                help="Số lớn chạy nhanh hơn nhưng dễ sót xe chạy nhanh.",
+                help="Larger numbers run faster but may miss fast cars.",
             )
-            if st.button("Tìm xe trong video", type="primary", width="stretch"):
+            if st.button("Find cars in the video", type="primary", width="stretch"):
                 analyze_video(clip, frame_skip)
 
     done = st.session_state.get("video")
@@ -323,14 +325,14 @@ def video_tab():
         else:
             with intro:
                 pitch(
-                    "Tìm xe trong video",
-                    "Mỗi xe được theo dõi qua nhiều khung hình rồi mới kết luận. "
-                    "Video 1 phút mất khoảng vài phút xử lý trên máy không có card đồ họa rời.",
+                    "Find cars in a video",
+                    "Each car is followed across many frames before CarVision decides. "
+                    "A 1-minute video takes a few minutes on a computer without a dedicated graphics card.",
                 )
     with right:
         if not done:
             car_bay()
-            scene("video", "sieu_xe", PAINTS["Đỏ"])
+            scene("video", "sieu_xe", PAINTS["Red"])
             return
         cars = done["cars"]
         show_cars(cars)
@@ -348,30 +350,30 @@ def compare_tab():
     names = list(CAR_INFO)
     stage = st.container()
     left, _, right = st.columns([1, 1.8, 1], gap="medium")
-    first = left.selectbox("Hãng thứ nhất", names, index=names.index(VINFAST))
-    second = right.selectbox("Hãng thứ hai", names, index=names.index("Toyota"))
+    first = left.selectbox("First brand", names, index=names.index(VINFAST))
+    second = right.selectbox("Second brand", names, index=names.index("Toyota"))
     with stage:
         show(f'<div class="vs">{brand_plate(first)}<div class="carbay big"></div>{brand_plate(second)}</div>')
         if VINFAST in (first, second):
-            scene("compare", "vf7", PAINTS["Đỏ"], brands=[first, second])
+            scene("compare", "vf7", PAINTS["Red"], brands=[first, second])
         else:
             scene("room", brands=[first, second])
 
     a, b = CAR_INFO[first], CAR_INFO[second]
     rows = "".join(
         f"<tr><th>{title}</th>"
-        f"<td>{esc(capitalize(a.get(key))) or 'Chưa có'}</td><td>{esc(capitalize(b.get(key))) or 'Chưa có'}</td></tr>"
+        f"<td>{esc(capitalize(a.get(key))) or 'No data'}</td><td>{esc(capitalize(b.get(key))) or 'No data'}</td></tr>"
         for key, title in INFO_ROWS.items()
         if a.get(key) or b.get(key)
     )
     with st.container(key="table"):
         show(f'<table class="cmp"><tbody>{rows}</tbody></table>')
-    st.caption("Giá và nhận xét là thông tin tham khảo chung cho cả hãng, không phải báo giá.")
+    st.caption("Prices and notes are general information about each brand, not quotes.")
 
 
 def main():
     st.set_page_config(
-        page_title="CarVision – nhận diện xe", page_icon=":material/directions_car:", layout="wide"
+        page_title="CarVision – car recognition", page_icon=":material/directions_car:", layout="wide"
     )
     show(f"<style>{(ROOT / 'app' / 'style.css').read_text(encoding='utf-8')}</style>")
     with st.container(key="bg"):
@@ -380,14 +382,14 @@ def main():
     show(brand_plate("CARVISION", "logo"))
 
     get_recognizer()
-    photo, video, compare = st.tabs(["Ảnh", "Video", "So sánh"])
+    photo, video, compare = st.tabs(["Photo", "Video", "Compare"])
     with photo:
         photo_tab()
     with video:
         video_tab()
     with compare:
         compare_tab()
-    st.caption("Xe 3D chỉ để minh họa. [Tác giả các mẫu xe](/app/static/scene/NGUON.txt)")
+    st.caption("3D cars are for illustration only. [3D model credits](/app/static/scene/CREDITS.txt)")
 
 
 main()

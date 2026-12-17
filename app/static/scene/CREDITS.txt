@@ -1,0 +1,36 @@
+Third-party assets used in the 3D showroom
+
+WALL PHOTOS AND EXTRA PHOTOS OF EACH CAR (kho.webp, photos/)
+The 196 wall tiles and all extra photos come from the Stanford Cars dataset in data/raw, which is meant for research and education. The 6 VinFast tiles are renders of this project's own 3D cars.
+For public or commercial use, replace them with your own photos: tools/lam_kho_anh.py
+
+3D CARS
+The models below are licensed under Creative Commons Attribution 4.0 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+They may be used and modified, including commercially, as long as the authors are credited. The licence does not cover car makers' trademarks.
+
+car.glb              "Car Concept", Eric Chadwick (Darmstadt Graphics Group GmbH)
+                     https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+                     Paint colour, glass material and licence plates changed.
+
+VinFast cars: the front, rear, lights and badges were rebuilt by this project for illustration; they are not official VinFast models.
+The bodies come from the models below, with proportions adjusted, compressed and materials replaced:
+
+cars/vf7.bin         body from "Toyota CHR", Metos
+                     https://sketchfab.com/3d-models/none-312877a5f15e48839c8e7d1476f64850
+
+cars/vf6.bin         body from "Toyota CHR", Metos
+                     https://sketchfab.com/3d-models/none-312877a5f15e48839c8e7d1476f64850
+
+cars/vf5.bin         body from "Toyota CHR", Metos
+                     https://sketchfab.com/3d-models/none-312877a5f15e48839c8e7d1476f64850
+
+cars/vf8.bin         body from "Mazda CX-5", tnnv
+                     https://sketchfab.com/3d-models/none-0ca0354c7b2a41bbb84c835ff046e8e5
+
+cars/vf9.bin         body from "2015 Audi Q7", razor24
+                     https://sketchfab.com/3d-models/none-65917c52e0b24f1289126128600ed7aa
+
+cars/vf3.bin         body from "Ford Bronco", Casacade Models
+                     https://sketchfab.com/3d-models/none-09ebc68dcb634807a9dace7404ce5e66
+
+vendor/              three.js r187, MIT licence (see vendor/LICENSE-three.txt)

@@ -92,7 +92,7 @@ function buildKit() {
   const arrow = (label, icon, step) =>
     kitButton(label, { className: 'swap', innerHTML: drawIcon(icon) }, () => turn(step));
   const dots = Object.entries(info.paints).map(([paint, hex]) => {
-    const dot = kitButton(`Sơn ${paint.toLowerCase()}`, { value: hex }, () => {
+    const dot = kitButton(`Paint it ${paint.toLowerCase()}`, { value: hex }, () => {
       sample.color = hex;
       updateShowroom();
     });
@@ -105,9 +105,9 @@ function buildKit() {
   });
 
   $('kit').append(
-    arrow('Kiểu xe trước', 'previous', -1),
+    arrow('Previous car', 'previous', -1),
     name,
-    arrow('Kiểu xe sau', 'next', 1),
+    arrow('Next car', 'next', 1),
     el('span', { className: 'sep' }),
     ...dots,
     stop,
@@ -116,7 +116,7 @@ function buildKit() {
     name.textContent = info.garage[sample.kind];
     for (const dot of dots) dot.setAttribute('aria-pressed', dot.value === sample.color);
     stop.innerHTML = drawIcon(scene.paused ? 'play' : 'pause');
-    stop.title = scene.paused ? 'Cho nền chuyển động' : 'Dừng chuyển động nền';
+    stop.title = scene.paused ? 'Resume background motion' : 'Pause background motion';
     stop.setAttribute('aria-label', stop.title);
   };
 }
@@ -159,7 +159,7 @@ export async function openShowroom(ready) {
     addEventListener('scroll', followScroll, { passive: true });
     updateShowroom();
   } catch (e) {
-    console.info('Không mở được cảnh 3D:', e.message);
+    console.info('Could not open the 3D scene:', e.message);
     document.body.classList.add('no3d');
     canvas.remove();
   }

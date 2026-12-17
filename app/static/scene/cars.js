@@ -72,7 +72,7 @@ function carMaterials() {
 
 async function readCarFile(url) {
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`không tải được ${url}`);
+  if (!response.ok) throw new Error(`could not load ${url}`);
   const buffer = await response.arrayBuffer();
   const headLength = new DataView(buffer).getUint32(0, true);
   const base = 4 + headLength;

@@ -25,19 +25,19 @@ async function waitForCars(job, run) {
     if (run !== latestRun) return null;
     if (status === 'error') throw new Error(error);
     if (status === 'done') return cars;
-    showProgress(progress, 'Đang tìm và nhận diện xe');
+    showProgress(progress, 'Finding and recognising cars');
   }
 }
 
 export async function analyzeVideo(file) {
   const run = ++latestRun;
   showError('video-err');
-  showProgress(0, 'Đang gửi video');
+  showProgress(0, 'Uploading video');
   $('video-el').pause();
   setPhase('busy');
-  announce('Đang xử lý video');
+  announce('Processing video');
   try {
-    const onSending = (done) => run === latestRun && showProgress(done, 'Đang gửi video');
+    const onSending = (done) => run === latestRun && showProgress(done, 'Uploading video');
     const { job } = await upload('/api/video', file, onSending);
     const cars = await waitForCars(job, run);
     if (!cars) return;
@@ -45,7 +45,7 @@ export async function analyzeVideo(file) {
     $('video-info').textContent = file.name;
     $('video-result').replaceChildren(el('div', { className: 'panel card' }, ...carList(cars)));
     setPhase('done', cars[0]);
-    announce(`Xong, nhận ra ${cars.length} xe`);
+    announce(`Done, found ${cars.length} car${cars.length === 1 ? '' : 's'}`);
   } catch (e) {
     if (run !== latestRun) return;
     showError('video-err', e.message);
@@ -56,11 +56,11 @@ export async function analyzeVideo(file) {
 function carList(cars) {
   if (!cars.length) {
     return [
-      el('h2', { textContent: 'Chưa nhận ra xe nào' }),
+      el('h2', { textContent: 'No cars recognised' }),
       el('p', {
         className: 'muted',
         textContent:
-          'Xe có thể quá nhỏ, quá nhanh, hoặc không nằm trong các loại đã học. Video quay gần và rõ xe sẽ cho kết quả tốt hơn.',
+          'The cars may be too small, too fast, or not among the cars CarVision knows. Close, clear footage gives better results.',
       }),
     ];
   }
@@ -75,8 +75,8 @@ function carList(cars) {
   };
   mark(cars[0]);
   return [
-    el('h2', { textContent: `Nhận ra ${cars.length} xe` }),
-    el('p', { className: 'muted', textContent: 'Bấm vào một xe để tua tới đoạn đó.' }),
+    el('h2', { textContent: `Found ${cars.length} car${cars.length === 1 ? '' : 's'}` }),
+    el('p', { className: 'muted', textContent: 'Click a car to jump to that moment.' }),
     el('div', { className: 'cars' }, ...buttons),
   ];
 }
@@ -84,7 +84,7 @@ function carList(cars) {
 function carButton(car, onclick) {
   return el(
     'button',
-    { 'aria-label': `${fullName(car)}, tua tới ${car.time}`, onclick },
+    { 'aria-label': `${fullName(car)}, jump to ${car.time}`, onclick },
     el('img', { src: car.thumb, alt: '' }),
     el(
       'span',

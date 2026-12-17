@@ -84,7 +84,7 @@ try {
   sync(scene);
   setInterval(() => sync(scene), POLL_MS);
 } catch (e) {
-  console.info('Không mở được cảnh 3D:', e.message);
+  console.info('Could not open the 3D scene:', e.message);
   canvas.remove();
   document.body.classList.add('no3d');
 }
